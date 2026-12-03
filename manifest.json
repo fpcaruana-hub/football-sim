@@ -1,0 +1,25 @@
+{
+  "id": "/My-football-game/",
+  "name": "Football Sim 3D \u2014 FC27 Universal Edition",
+  "short_name": "Football Sim FC27",
+  "start_url": "/My-football-game/",
+  "scope": "/My-football-game/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#061019",
+  "theme_color": "#061019",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
