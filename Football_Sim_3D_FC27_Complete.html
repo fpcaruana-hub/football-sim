@@ -1,0 +1,3401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#061019">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Football Sim 3D — FC27 Complete Edition</title>
+<style>
+:root{
+  --gold:#e7c56a;
+  --gold-dark:#a77b2d;
+  --fc-lime:#a3ff12;
+  --panel:#0c1a25eb;
+  --muted:#a9bac5;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{
+  margin:0;padding:0;width:100%;height:100dvh;
+  background:#061019;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  overflow:hidden;touch-action:none;
+}
+input,select{user-select:text;-webkit-user-select:text;touch-action:auto}
+button,select,input{font:inherit}
+button{
+  cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,0.22);
+  background:#182b38;border-radius:10px;padding:8px 12px;
+  font-weight:700;transition:transform .12s,background .15s,border-color .15s;
+}
+button:hover{background:#294457;border-color:#e7c56a}
+button:active{transform:scale(.96)}
+
+/* LOADING SCREEN */
+#loading{
+  position:fixed;inset:0;z-index:50;
+  background:radial-gradient(ellipse at 50% 42%,#184f3d 0%,#091622 65%,#040a10 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  transition:opacity .35s ease;
+}
+.spinner-wrap{position:relative;width:88px;height:88px;display:grid;place-items:center}
+.ball-svg{width:70px;height:70px;animation:spinBall 1.05s linear infinite}
+@keyframes spinBall{to{transform:rotate(360deg)}}
+.loadbar{height:6px;width:min(240px,70vw);background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#a77b2d,#e7c56a,#fff2be);border-radius:99px;transition:width .08s linear}
+#loadStatus{font-size:12px;color:#bfd0da;letter-spacing:.4px}
+
+/* MANAGER LOGIN & PROFILE SCREEN */
+#loginScreen{
+  position:fixed;inset:0;z-index:45;display:none;
+  background:radial-gradient(ellipse at 50% 25%,#1b5741 0%,#0a1926 55%,#050c14 100%);
+  align-items:center;justify-content:center;
+  padding:calc(10px + var(--safe-t)) calc(14px + var(--safe-r)) calc(10px + var(--safe-b)) calc(14px + var(--safe-l));
+  overflow:hidden;
+}
+.login-card{
+  width:min(760px,95vw);max-height:92dvh;
+  background:rgba(12,26,37,0.94);border:1px solid rgba(255,255,255,0.2);
+  border-radius:18px;padding:16px 20px;box-shadow:0 24px 64px rgba(0,0,0,0.85);
+  display:flex;flex-direction:column;gap:10px;overflow-y:auto;
+}
+.login-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
+.profile-list{
+  display:flex;flex-direction:column;gap:6px;max-height:46dvh;overflow-y:auto;
+  background:#08141e;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;
+}
+.profile-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;background:#0f2232;border:1.5px solid rgba(255,255,255,0.14);
+  text-align:left;
+}
+.profile-item:hover,.profile-item.active{border-color:var(--fc-lime);background:#15312a}
+.auth-tabs{display:flex;gap:6px;margin-bottom:6px}
+.auth-tab{flex:1;padding:6px;font-size:11.5px;border-radius:8px;background:#091620}
+.auth-tab.active{background:var(--gold);color:#101820;border-color:var(--gold)}
+
+/* SINGLE-SCREEN LANDSCAPE HOME DASHBOARD */
+#home{
+  position:fixed;inset:0;display:none;
+  background:radial-gradient(ellipse at 50% 110%,#215c42 0%,#0d2428 42%,#060f19 85%);
+  padding:calc(8px + var(--safe-t)) calc(14px + var(--safe-r)) calc(8px + var(--safe-b)) calc(14px + var(--safe-l));
+  overflow:hidden;
+}
+.home-shell{
+  width:100%;height:100%;max-width:1180px;margin:0 auto;
+  display:grid;grid-template-rows:auto 1fr auto;gap:8px;
+}
+.top-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  padding:4px 10px;background:rgba(9,19,29,0.78);border:1px solid rgba(255,255,255,0.14);
+  border-radius:12px;overflow-x:auto;
+}
+.logo{font-size:clamp(14px,2.1vw,21px);font-weight:900;letter-spacing:1.4px;white-space:nowrap}
+.logo span{color:var(--fc-lime)}
+.top-chips{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.chip-btn{
+  padding:5px 9px;font-size:11px;border-radius:999px;
+  background:#112636;border:1px solid rgba(255,255,255,0.2);white-space:nowrap;
+}
+
+.dash-grid{
+  display:grid;grid-template-columns:1.35fr 1fr;gap:10px;min-height:0;
+}
+.fixture-card{
+  background:rgba(12,26,37,0.88);border:1px solid rgba(255,255,255,0.18);
+  border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;
+}
+.vs-stage{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  background:linear-gradient(180deg,rgba(23,108,60,0.32),rgba(10,24,35,0.7));
+  border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px;
+}
+.club-box{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.club-crest{width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.5))}
+.club-title{font-size:clamp(12px,1.7vw,15px);font-weight:900;text-align:center;line-height:1.15}
+.club-tag{font-size:10px;color:var(--fc-lime);font-weight:800}
+.vs-mid{display:flex;flex-direction:column;align-items:center;gap:5px}
+.vs-badge{font-size:16px;font-weight:900;color:var(--gold);letter-spacing:1px}
+.mini-tools{display:flex;gap:5px}
+.mini-tools button{padding:4px 8px;font-size:10px;border-radius:7px}
+
+.tactics-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;
+}
+.form-pill{
+  padding:6px 4px;font-size:11px;border-radius:9px;text-align:center;
+  background:#0a1824;border:1px solid rgba(255,255,255,0.16);
+}
+.form-pill.active{background:var(--gold);color:#101820;border-color:var(--gold)}
+
+.side-col{
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:0;
+}
+.mode-stack{display:grid;grid-template-rows:1.25fr 1fr 1fr;gap:7px;flex:1}
+.btn-kickoff{
+  background:linear-gradient(110deg,#a77b2d,#e6c46a);color:#101820;border:0;
+  border-radius:13px;font-size:clamp(14px,2vw,18px);font-weight:900;
+  display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+  box-shadow:0 6px 20px rgba(230,196,106,0.28);
+}
+.btn-mode{
+  background:linear-gradient(160deg,#162d3e,#0e1e2b);border:1px solid rgba(255,255,255,0.2);
+  border-radius:12px;font-size:clamp(12px,1.7vw,15px);font-weight:800;
+  display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
+}
+.btn-mode small,.btn-kickoff small{font-size:10.5px;opacity:.85;font-weight:700}
+
+.obj-strip{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:5px 12px;background:rgba(9,19,29,0.75);border:1px solid rgba(255,255,255,0.14);
+  border-radius:10px;font-size:11px;color:#c9d8e2;
+}
+
+/* MODALS */
+.modal-backdrop{
+  position:fixed;z-index:30;inset:0;background:rgba(2,8,13,0.86);
+  display:none;align-items:center;justify-content:center;padding:12px;
+}
+.dialog{
+  width:min(640px,95vw);max-height:90dvh;overflow-y:auto;
+  background:#10202c;border:1px solid rgba(255,255,255,0.22);border-radius:18px;
+  padding:16px 18px;box-shadow:0 20px 60px rgba(0,0,0,0.85);
+}
+.dialog h2{margin:0 0 6px;font-size:18px}
+.muted{color:var(--muted);font-size:12px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+label{display:block;font-size:11px;color:#c5d3dc;margin-bottom:4px;font-weight:700}
+select,input[type=search],input[type=text],input[type=password],input[type=color]{
+  width:100%;padding:8px 10px;border-radius:9px;
+  background:#07131c;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:12px;
+}
+.rowbtn{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.1);font-size:13px}
+
+.diff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.diff-card{
+  padding:12px 8px;border-radius:13px;text-align:center;
+  background:#0a1722;border:2px solid rgba(255,255,255,0.16);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.diff-card:hover{border-color:var(--gold);background:#122638}
+
+.career-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;margin:8px 0}
+.tab-btn{padding:6px 10px;font-size:11px;border-radius:999px;white-space:nowrap;background:#09151f}
+.tab-btn.active{background:var(--gold);color:#101820;border-color:var(--gold)}
+.challenge-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:8px;max-height:46dvh;overflow-y:auto;padding-right:4px;
+}
+.ch-card{
+  background:#091620;border:1px solid rgba(255,255,255,0.16);border-radius:11px;
+  padding:9px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+}
+.ch-card:hover{border-color:var(--gold);background:#102434}
+.ch-badge{
+  display:inline-block;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:900;
+  background:rgba(163,255,18,0.15);color:var(--fc-lime);letter-spacing:.5px;
+}
+
+/* TEAM & SUBSTITUTIONS MODAL */
+.subs-grid{
+  display:grid;grid-template-columns:1.1fr 0.9fr;gap:12px;margin-top:10px;
+}
+.roster-box{
+  background:#08141e;border:1px solid rgba(255,255,255,0.16);border-radius:12px;
+  padding:8px;max-height:48dvh;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
+}
+.player-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 9px;border-radius:9px;background:#0f2130;border:1.5px solid rgba(255,255,255,0.12);
+  text-align:left;font-size:11.5px;
+}
+.player-row:hover{border-color:var(--gold)}
+.player-row.selected{border-color:var(--fc-lime);background:#163329}
+.player-row.injured{border-color:#ef4444;background:#2b1116}
+.pos-tag{
+  display:inline-block;min-width:30px;text-align:center;padding:2px 4px;border-radius:4px;
+  font-size:9.5px;font-weight:900;background:#1e3a52;color:#bae6fd;
+}
+.status-pill{
+  padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;white-space:nowrap;
+}
+.status-fit{background:rgba(74,222,128,0.18);color:#4ade80}
+.status-tired{background:rgba(251,191,36,0.2);color:#fbbf24}
+.status-hurt{background:rgba(239,68,68,0.28);color:#fca5a5;border:1px solid #ef4444}
+.mini-stam{width:46px;height:4px;background:rgba(255,255,255,0.15);border-radius:99px;overflow:hidden;margin-top:3px}
+.mini-stam i{display:block;height:100%;background:#4ade80}
+
+/* MATCH VIEWPORT & HUD */
+#match{display:none;position:fixed;inset:0;background:#07130c;overflow:hidden}
+#scene{width:100%;height:100%;display:block}
+
+.fc27-bug{
+  position:absolute;top:calc(8px + var(--safe-t));left:calc(10px + var(--safe-l));
+  display:flex;align-items:stretch;border-radius:9px;overflow:hidden;
+  background:rgba(9,17,26,0.9);border:1px solid rgba(255,255,255,0.2);
+  pointer-events:none;z-index:5;
+}
+.fc27-brand{
+  background:#152838;padding:4px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  border-right:1px solid rgba(255,255,255,0.15);
+}
+.fc27-brand b{font-size:9px;color:var(--fc-lime);font-weight:900}
+.fc27-brand span{font-size:8px;color:#b8c7d1;font-weight:800}
+.fc27-teams{display:flex;align-items:center;padding:4px 8px;gap:6px;font-weight:900;font-size:12px}
+.kit-pip{width:8px;height:15px;border-radius:2px}
+.fc27-score{background:rgba(255,255,255,0.12);padding:2px 7px;border-radius:5px;font-size:13px;font-weight:900}
+.fc27-clock{
+  background:var(--fc-lime);color:#081018;padding:4px 8px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-weight:900;font-size:12px;min-width:54px;
+}
+.fc27-clock small{font-size:8px;font-weight:900}
+
+.top-right-hud{
+  position:absolute;top:calc(8px + var(--safe-t));right:calc(10px + var(--safe-r));
+  display:flex;align-items:center;gap:6px;z-index:14;
+}
+.hud-btn{padding:6px 10px;font-size:11px;border-radius:9px;background:rgba(7,19,29,0.88)}
+
+#radar{
+  position:absolute;top:calc(8px + var(--safe-t));left:50%;transform:translateX(-50%);
+  width:112px;height:70px;border-radius:7px;
+  background:rgba(10,38,23,0.8);border:1px solid rgba(255,255,255,0.3);
+  pointer-events:none;z-index:4;
+}
+
+#staminaWrap{
+  position:absolute;top:calc(52px + var(--safe-t));left:calc(10px + var(--safe-l));
+  width:130px;height:6px;background:rgba(0,0,0,0.65);border-radius:99px;overflow:hidden;z-index:5;pointer-events:none;
+}
+#staminaFill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#4ade80)}
+#activePlayerTag{
+  position:absolute;top:calc(60px + var(--safe-t));left:calc(10px + var(--safe-l));
+  font-size:10px;font-weight:800;color:#e2e8f0;text-shadow:0 1px 4px #000;pointer-events:none;z-index:5;
+}
+
+#injuryAlertPill{
+  position:absolute;top:calc(78px + var(--safe-t));left:calc(10px + var(--safe-l));
+  display:none;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;
+  background:rgba(153,27,27,0.92);border:1px solid #fca5a5;color:#fff;
+  font-size:10.5px;font-weight:800;z-index:7;cursor:pointer;
+}
+
+#penBoard{
+  position:absolute;top:calc(52px + var(--safe-t));left:50%;transform:translateX(-50%);
+  display:none;gap:10px;align-items:center;
+  background:rgba(7,19,29,0.9);border:1px solid rgba(255,255,255,0.2);border-radius:10px;
+  padding:4px 12px;font-size:11px;font-weight:800;z-index:5;pointer-events:none;
+}
+.pen-dots{display:flex;gap:3px}
+.pdot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.2)}
+.pdot.goal{background:#4ade80}
+.pdot.miss{background:#f87171}
+
+#toast{
+  position:absolute;top:calc(84px + var(--safe-t));left:50%;transform:translateX(-50%);
+  font-weight:900;font-size:clamp(18px,4vw,30px);text-align:center;
+  text-shadow:0 3px 12px #000;pointer-events:none;z-index:8;white-space:nowrap;
+}
+#subToast{
+  position:absolute;top:calc(122px + var(--safe-t));left:50%;transform:translateX(-50%);
+  font-weight:700;font-size:12px;color:#f4e3ae;background:rgba(7,19,29,0.88);
+  padding:4px 12px;border-radius:99px;display:none;pointer-events:none;z-index:8;
+}
+
+/* UNIVERSAL TOUCH CONTROLS */
+#touchControls{position:fixed;inset:0;pointer-events:none;z-index:10}
+#joyZone{
+  position:absolute;left:calc(14px + var(--safe-l));bottom:calc(14px + var(--safe-b));
+  width:124px;height:124px;border-radius:50%;pointer-events:auto;
+  background:radial-gradient(circle,rgba(255,255,255,0.12),rgba(255,255,255,0.03) 70%,transparent);
+  border:2px solid rgba(255,255,255,0.24);touch-action:none;
+}
+#joyKnob{
+  position:absolute;left:50%;top:50%;width:48px;height:48px;
+  margin-left:-24px;margin-top:-24px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,0.9),rgba(159,179,194,0.75));
+  border:2px solid #fff;pointer-events:none;
+}
+#joyLabel{
+  position:absolute;bottom:-15px;left:0;right:0;text-align:center;
+  font-size:9px;font-weight:800;color:rgba(255,255,255,0.6);letter-spacing:.6px;pointer-events:none;
+}
+
+#actionPad{
+  position:absolute;right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b));
+  width:190px;height:142px;pointer-events:none;
+}
+.touch-btn{
+  position:absolute;pointer-events:auto;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:900;padding:0;border:2px solid rgba(255,255,255,0.4);
+  box-shadow:0 6px 16px rgba(0,0,0,0.55);touch-action:none;
+}
+.touch-btn span{font-size:8px;opacity:.85;font-weight:700}
+.touch-btn:active,.touch-btn.pressed{transform:scale(.91)}
+
+#btnShoot{
+  right:2px;bottom:2px;width:72px;height:72px;font-size:12px;
+  background:radial-gradient(circle at 35% 30%,#ff6b5b,#c92a2a);overflow:hidden;
+}
+#shootPowerFill{
+  position:absolute;left:0;right:0;bottom:0;height:0%;
+  background:linear-gradient(0deg,rgba(253,224,71,0.85),rgba(255,255,255,0.5));pointer-events:none;
+}
+#btnPass{
+  right:82px;bottom:6px;width:58px;height:58px;font-size:11px;
+  background:radial-gradient(circle at 35% 30%,#38bdf8,#0369a1);
+}
+#btnThrough{
+  right:138px;bottom:52px;width:52px;height:52px;font-size:9.5px;
+  background:radial-gradient(circle at 35% 30%,#34d399,#047857);
+}
+#btnSprint{
+  right:8px;bottom:82px;width:54px;height:54px;font-size:10px;
+  background:radial-gradient(circle at 35% 30%,#fbbf24,#b45309);color:#111827;
+}
+#btnSwitch{
+  right:68px;bottom:70px;width:50px;height:50px;font-size:9.5px;
+  background:linear-gradient(145deg,#334155,#1e293b);
+}
+#btnFoul{
+  right:126px;bottom:2px;width:48px;height:48px;font-size:9.5px;
+  background:linear-gradient(145deg,#f59e0b,#b45309);color:#111827;opacity:0.85;
+}
+
+#swipeDiveOverlay{
+  position:fixed;inset:0;z-index:11;display:none;pointer-events:auto;touch-action:none;
+}
+.swipe-hint-pill{
+  position:absolute;bottom:calc(24px + var(--safe-b));left:50%;transform:translateX(-50%);
+  padding:10px 18px;border-radius:999px;
+  background:rgba(7,19,29,0.88);border:2px solid var(--fc-lime);color:#fff;
+  font-size:13px;font-weight:900;letter-spacing:.5px;pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,0.65);white-space:nowrap;
+}
+
+@media(max-width:680px){
+  .dash-grid{grid-template-columns:1.25fr 1fr}
+  .club-crest{width:36px;height:36px}
+  #radar{width:92px;height:58px}
+  .subs-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. FAIL-SAFE LOADING SCREEN -->
+<div id="loading">
+  <div class="spinner-wrap">
+    <svg class="ball-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="#f1f5f9" stroke="#1e293b" stroke-width="3"/>
+      <polygon points="50,32 66,44 60,63 40,63 34,44" fill="#18222f"/>
+      <polygon points="50,6 63,16 57,24 43,24 37,16" fill="#18222f"/>
+      <polygon points="91,37 87,53 77,50 75,37 83,30" fill="#18222f"/>
+      <polygon points="9,37 17,30 25,37 23,50 13,53" fill="#18222f"/>
+      <polygon points="24,84 20,70 31,66 39,76 34,87" fill="#18222f"/>
+      <polygon points="76,84 66,87 61,76 69,66 80,70" fill="#18222f"/>
+    </svg>
+  </div>
+  <div style="font-weight:900;letter-spacing:2px;font-size:17px">FOOTBALL SIM <span style="color:var(--fc-lime)">FC27</span></div>
+  <div class="loadbar"><i id="loadFill"></i></div>
+  <div id="loadStatus">Preparing stadium… 0%</div>
+</div>
+
+<!-- 1B. MANAGER LOGIN & PROFILE SELECT SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <div class="logo">⚽ FOOTBALL <span>FC27</span> · MANAGER PORTAL</div>
+        <div class="muted">Sign in to load your club treasury, custom club, transfers &amp; Career stars.</div>
+      </div>
+      <button id="guestLoginBtn" style="background:linear-gradient(145deg,#1d3b4e,#112636);border-color:var(--fc-lime);color:var(--fc-lime);font-size:12px">
+        ⚡ Play as Guest
+      </button>
+    </div>
+
+    <div class="login-grid">
+      <div>
+        <label>SAVED MANAGER PROFILES</label>
+        <div class="profile-list" id="savedProfilesList"></div>
+      </div>
+
+      <div style="background:#08141e;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabSignIn">🔑 Manager Sign In</button>
+          <button class="auth-tab" id="tabRegister">✨ Create Account</button>
+        </div>
+
+        <div id="signInForm">
+          <label>USERNAME OR EMAIL</label>
+          <input id="loginUserInput" type="text" placeholder="Enter username or select profile on left">
+          <label style="margin-top:8px">4-DIGIT PIN / PASSWORD</label>
+          <input id="loginPinInput" type="password" maxlength="16" placeholder="••••">
+          <button id="submitSignInBtn" class="btn-kickoff" style="width:100%;justify-content:center;margin-top:12px;padding:9px">
+            🔓 Sign In &amp; Enter Stadium
+          </button>
+        </div>
+
+        <div id="registerForm" style="display:none">
+          <div class="fields" style="margin:4px 0">
+            <div>
+              <label>MANAGER NAME</label>
+              <input id="regNameInput" type="text" maxlength="22" placeholder="e.g. Pep Guardiola">
+            </div>
+            <div>
+              <label>USERNAME / EMAIL</label>
+              <input id="regUserInput" type="text" maxlength="28" placeholder="e.g. manager01">
+            </div>
+            <div>
+              <label>CREATE PIN / PASSWORD</label>
+              <input id="regPinInput" type="password" maxlength="16" placeholder="e.g. 1234">
+            </div>
+            <div>
+              <label>NATIONALITY</label>
+              <input id="regNationInput" type="text" maxlength="18" placeholder="e.g. Malta">
+            </div>
+          </div>
+          <button id="submitRegisterBtn" class="btn-kickoff" style="width:100%;justify-content:center;margin-top:8px;padding:9px">
+            ✅ Create Manager Account
+          </button>
+        </div>
+
+        <div id="loginFeedback" class="muted" style="margin-top:8px;color:var(--gold);font-weight:700;min-height:16px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. SINGLE-SCREEN LANDSCAPE HOME DASHBOARD -->
+<div id="home">
+  <div class="home-shell">
+    <header class="top-bar">
+      <div class="logo">⚽ FOOTBALL <span>FC27</span></div>
+      <div class="top-chips">
+        <button class="chip-btn" id="managerProfileBadge" title="Switch Manager Account / Logout" style="border-color:#38bdf8;color:#bae6fd">👤 Guest · Switch</button>
+        <button class="chip-btn" id="openMarketBtn" style="border-color:var(--fc-lime);color:var(--fc-lime)">💰 Transfers &amp; Clubs (<span id="treasuryBadge">£15,000,000</span>)</button>
+        <button class="chip-btn" id="openCreateClubBtn" style="border-color:var(--gold);color:var(--gold)">🏟 Create / Manage Club</button>
+        <button class="chip-btn" id="openStadiumBtn" style="border-color:#38bdf8;color:#bae6fd">🏟 <span id="stadiumChipName">Grand Arena</span></button>
+        <button class="chip-btn" id="cycleDurationBtn">⏱ 10 Min (90:00)</button>
+        <button class="chip-btn" id="cycleWeatherBtn">🌙 Night · Clear</button>
+        <button class="chip-btn" id="openSettings">⚙</button>
+      </div>
+    </header>
+
+    <main class="dash-grid">
+      <section class="fixture-card">
+        <div class="vs-stage">
+          <div class="club-box" id="pickHomeBox">
+            <svg class="club-crest" id="homeCrestSvg" viewBox="0 0 64 64"></svg>
+            <div class="club-title" id="homeClubTitle">Manchester City</div>
+            <div class="club-tag" id="homeStadiumTag">HOME · GRAND ARENA</div>
+          </div>
+
+          <div class="vs-mid">
+            <div class="vs-badge">VS</div>
+            <div class="mini-tools">
+              <button id="swapClubsBtn" title="Swap Sides">⇄ Swap</button>
+              <button id="randomDerbyBtn" title="Random Derby">🎲 Derby</button>
+            </div>
+            <button id="openTeams" style="padding:4px 9px;font-size:10px">👕 Clubs (<span id="teamCount">65+</span>)</button>
+          </div>
+
+          <div class="club-box" id="pickAwayBox">
+            <svg class="club-crest" id="awayCrestSvg" viewBox="0 0 64 64"></svg>
+            <div class="club-title" id="awayClubTitle">Real Madrid</div>
+            <div class="club-tag" style="color:#f87171">AWAY · RED</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+            <span class="muted" style="font-weight:800;font-size:11px">TEAM FORMATION</span>
+            <span class="muted" id="formationHint" style="font-size:11px">Balanced Wing Play</span>
+          </div>
+          <div class="tactics-row" id="formationBar">
+            <button class="form-pill active" data-form="4-3-3">4-3-3 Attack</button>
+            <button class="form-pill" data-form="4-4-2">4-4-2 Classic</button>
+            <button class="form-pill" data-form="4-2-3-1">4-2-3-1 Control</button>
+            <button class="form-pill" data-form="3-5-2">3-5-2 Press</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="mode-stack">
+          <button class="btn-kickoff" id="startGame">
+            <span>▶ KICK OFF MATCH</span>
+            <small>12v12 · Subs &amp; Injuries</small>
+          </button>
+          <button class="btn-mode" id="openCareer">
+            <span>🏆 CAREER MODE</span>
+            <small id="careerSummary">0/55 · 0★</small>
+          </button>
+          <button class="btn-mode" id="openPenalties">
+            <span>🥅 PENALTY SHOOTOUT</span>
+            <small>GK View &amp; Swipe Dive</small>
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="obj-strip">
+      <span>🎯 <b id="dailyObjText">Win matches (+£5M+) to sign superstars, buy clubs, or build your own club!</b></span>
+      <span style="color:var(--gold);font-weight:800" id="xpBadge">LVL 1 · 0 XP</span>
+    </footer>
+  </div>
+</div>
+
+<div id="stadiumPanel" class="modal-backdrop"><div class="dialog" style="width:min(720px,96vw)"><h2>🏟 Choose Your Stadium</h2><p class="muted" style="margin:0 0 8px">Each venue changes the look, crowd, boards, lighting and default weather.</p><div id="stadiumGrid" class="challenge-grid" style="max-height:48dvh"></div><div class="rowbtn"><button id="closeStadium">Close</button><button id="stadiumContinue" class="btn-kickoff" style="padding:8px 14px;font-size:13px;display:none">Continue → Difficulty</button></div></div></div>
+
+<!-- DIFFICULTY MODAL -->
+<div id="difficultyPanel" class="modal-backdrop">
+  <div class="dialog" style="max-width:480px;text-align:center">
+    <h2 id="diffModalTitle">🎯 Select AI Difficulty</h2>
+    <div class="diff-grid">
+      <button class="diff-card" data-diff="easy"><span>🟢</span><b>Easy AI</b><span class="muted">Relaxed pace</span></button>
+      <button class="diff-card" data-diff="hard"><span>🟡</span><b>Hard AI</b><span class="muted">Tactical press</span></button>
+      <button class="diff-card" data-diff="extreme"><span>🔴</span><b>Ultimate</b><span class="muted">Clinical AI</span></button>
+    </div>
+    <button id="closeDifficulty">Cancel</button>
+  </div>
+</div>
+
+<!-- PAUSE MODAL (WITH TEAM & SUBSTITUTIONS) -->
+<div id="pausePanel" class="modal-backdrop">
+  <div class="dialog" style="max-width:380px;text-align:center">
+    <h2>⏸ Match Paused</h2>
+    <p class="muted" id="pauseClockInfo">0 - 0 · 1st Half</p>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+      <button class="btn-kickoff" style="justify-content:center" id="pauseResumeBtn">▶ Resume Match</button>
+      <button id="pauseSubsBtn" style="background:linear-gradient(145deg,#17374f,#0e2436);border-color:var(--fc-lime)">
+        🔄 Team &amp; Subs <span id="pauseSubsBadge" style="color:var(--fc-lime);font-size:11px">(5 Left)</span>
+      </button>
+      <button id="pauseSettingsBtn">⚙ Graphics &amp; Camera</button>
+      <button id="pauseForfeitBtn" style="background:#991b1b;border-color:#fca5a5">🏳 Quit to Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEAM MANAGEMENT & SUBSTITUTIONS MODAL -->
+<div id="subsPanel" class="modal-backdrop">
+  <div class="dialog" style="width:min(760px,96vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <h2>🔄 Team &amp; Substitutions</h2>
+        <p class="muted" style="margin:0">Tap an on-pitch player (hurt/tired), then tap a bench player to swap.</p>
+      </div>
+      <div style="font-size:12px;font-weight:900;color:var(--fc-lime)" id="subsRemainingText">Subs Left: 5 / 5</div>
+    </div>
+
+    <div class="subs-grid">
+      <div>
+        <label>ON PITCH (12 PLAYERS)</label>
+        <div class="roster-box" id="pitchRosterList"></div>
+      </div>
+      <div>
+        <label>SUBSTITUTE BENCH (FRESH 100%)</label>
+        <div class="roster-box" id="benchRosterList"></div>
+      </div>
+    </div>
+
+    <div class="rowbtn" style="justify-content:space-between;align-items:center">
+      <span class="muted" id="subsFeedback" style="color:var(--gold);font-weight:700"></span>
+      <div style="display:flex;gap:8px">
+        <button id="closeSubsToPause">← Back</button>
+        <button id="confirmSubResumeBtn" class="btn-kickoff" style="padding:8px 14px;font-size:13px">▶ Resume Match</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAREER HUB MODAL (6 VARIED CHALLENGE TYPES) -->
+<div id="careerPanel" class="modal-backdrop">
+  <div class="dialog" style="width:min(760px,95vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <h2>🏆 Career Mode — 55 Multi-Skill Challenges</h2>
+        <p class="muted" id="careerProgressText" style="margin:0">Slalom Gates, Target Rings, Passing Assists, GK Saves, Free Kicks &amp; Boss Trials</p>
+      </div>
+      <input id="careerSearch" type="search" placeholder="Search trials…" style="width:160px">
+    </div>
+    <div class="career-tabs" id="careerTabs">
+      <button class="tab-btn active" data-cat="all">All (55)</button>
+      <button class="tab-btn" data-cat="slalom">Slalom Gates (1-10)</button>
+      <button class="tab-btn" data-cat="targets">Target Rings (11-20)</button>
+      <button class="tab-btn" data-cat="passing">Passing (21-30)</button>
+      <button class="tab-btn" data-cat="defending">GK Saves (31-38)</button>
+      <button class="tab-btn" data-cat="freekicks">Free Kicks (39-46)</button>
+      <button class="tab-btn" data-cat="boss">Boss Trials (47-55)</button>
+    </div>
+    <div class="challenge-grid" id="challengeGrid"></div>
+    <div class="rowbtn"><button id="closeCareer">← Close</button></div>
+  </div>
+</div>
+
+<!-- TEAM SELECTION MODAL -->
+<div id="teamPanel" class="modal-backdrop">
+  <div class="dialog">
+    <h2>👕 Choose Clubs</h2>
+    <div class="fields">
+      <div>
+        <label>HOME TEAM (BLUE)</label>
+        <input id="homeSearch" type="search" placeholder="Search clubs…">
+        <select id="homeTeam" size="6"></select>
+      </div>
+      <div>
+        <label>AWAY TEAM (RED)</label>
+        <input id="awaySearch" type="search" placeholder="Search clubs…">
+        <select id="awayTeam" size="6"></select>
+      </div>
+    </div>
+    <div class="rowbtn">
+      <button class="closeTeams">Cancel</button>
+      <button id="saveTeams" style="background:var(--gold);color:#101820">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE / MANAGE CUSTOM CLUB MODAL -->
+<div id="createClubPanel" class="modal-backdrop">
+  <div class="dialog" style="width:min(620px,95vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h2>🏟 Create &amp; Manage Club</h2>
+      <span style="font-size:12px;font-weight:900;color:var(--fc-lime)" id="createClubFunds">£15,000,000</span>
+    </div>
+    <p class="muted" style="margin:2px 0 8px">Design your club name, 3-letter badge code, stadium, kit colors, and starting lineup.</p>
+
+    <div class="fields">
+      <div>
+        <label>CLUB NAME</label>
+        <input id="customClubNameInput" type="text" maxlength="24" placeholder="e.g. Valletta United FC">
+      </div>
+      <div>
+        <label>3-LETTER CODE</label>
+        <input id="customClubCodeInput" type="text" maxlength="3" placeholder="VLT">
+      </div>
+      <div>
+        <label>STADIUM NAME</label>
+        <input id="customStadiumInput" type="text" maxlength="26" placeholder="e.g. Grand Harbour Arena">
+      </div>
+      <div>
+        <label>CAPTAIN / STAR STRIKER NAME</label>
+        <input id="customCaptainInput" type="text" maxlength="18" placeholder="e.g. M. Borg">
+      </div>
+      <div>
+        <label>PRIMARY KIT COLOR</label>
+        <input id="customKitPrimary" type="color" value="#2589ed" style="height:38px;padding:2px">
+      </div>
+      <div>
+        <label>SECONDARY KIT COLOR</label>
+        <input id="customKitSecondary" type="color" value="#facc15" style="height:38px;padding:2px">
+      </div>
+    </div>
+
+    <div id="customLineupPreview" style="font-size:11px;color:#cbd5e1;background:#08141e;padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.12)"></div>
+
+    <div id="createClubMsg" class="muted" style="margin-top:8px;color:var(--gold);font-weight:700"></div>
+
+    <div class="rowbtn" style="justify-content:space-between;align-items:center">
+      <button id="deleteCustomClubBtn" style="background:#7f1d1d;border-color:#f87171;display:none">🗑 Delete Club (-£10,000,000)</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button id="closeCreateClubBtn">Close</button>
+        <button id="saveCustomClubBtn" class="btn-kickoff" style="padding:8px 14px;font-size:13px">Save &amp; Use Club</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSFER MARKET & OWNED CLUBS MODAL -->
+<div id="marketPanel" class="modal-backdrop">
+  <div class="dialog" style="width:min(740px,96vw)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div>
+        <h2>💰 Transfers &amp; Club Acquisitions</h2>
+        <p class="muted" style="margin:0">Buy higher-rated star players into your starting lineup or acquire &amp; manage clubs.</p>
+      </div>
+      <div style="font-size:13px;font-weight:900;color:var(--fc-lime)" id="marketBalanceText">Balance: £15,000,000</div>
+    </div>
+
+    <div class="career-tabs" style="margin-top:10px">
+      <button class="tab-btn active" id="tabBuyPlayers">⭐ Buy Star Players</button>
+      <button class="tab-btn" id="tabBuyClubs">🏢 Buy &amp; Manage Clubs</button>
+    </div>
+
+    <div id="marketPlayersView" class="challenge-grid" style="max-height:46dvh"></div>
+    <div id="marketClubsView" style="display:none">
+      <div id="ownedClubsSection" style="margin-bottom:10px"></div>
+      <div id="marketClubsGrid" class="challenge-grid" style="max-height:34dvh"></div>
+    </div>
+
+    <div id="marketMsg" class="muted" style="margin-top:8px;color:var(--gold);font-weight:700"></div>
+    <div class="rowbtn"><button id="closeMarketBtn">← Close Market</button></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsPanel" class="modal-backdrop">
+  <div class="dialog" style="max-width:440px">
+    <h2>⚙ Match &amp; Display Settings</h2>
+    <div class="setting">
+      <span>Camera Angle</span>
+      <select id="camMode" style="width:52%">
+        <option value="broadcast" selected>Broadcast TV</option>
+        <option value="top">Tactical Top-Down</option>
+      </select>
+    </div>
+    <div class="setting">
+      <span>Graphics Quality</span>
+      <select id="gfxPresetSelect" style="width:52%">
+        <option value="low">Low (Battery Saver)</option>
+        <option value="med" selected>Medium (Balanced)</option>
+        <option value="high">High (Crisp 3D)</option>
+      </select>
+    </div>
+    <div class="setting">
+      <span>Weather</span>
+      <select id="weatherSelect" style="width:52%">
+        <option value="night_clear">Night · Clear</option>
+        <option value="sunset_clear">Sunset · Clear</option>
+        <option value="night_rain">Night · Rain</option>
+        <option value="day_snow">Day · Snow</option>
+      </select>
+    </div>
+    <div class="rowbtn"><button id="closeSettings">Done</button></div>
+  </div>
+</div>
+
+<!-- MATCH RESULT MODAL -->
+<div id="resultPanel" class="modal-backdrop">
+  <div class="dialog" style="max-width:440px;text-align:center">
+    <h2 id="resTitle">FULL TIME</h2>
+    <div style="font-size:22px;font-weight:900;margin:8px 0" id="resScore">0 — 0</div>
+    <p class="muted" id="resDetails" style="font-size:13px;color:#e2e8f0"></p>
+    <div class="rowbtn" style="justify-content:center">
+      <button id="resHome">Main Menu</button>
+      <button id="resRetry" class="btn-kickoff" style="padding:8px 16px;font-size:14px">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. MATCH VIEWPORT & HUD -->
+<div id="match">
+  <canvas id="scene"></canvas>
+
+  <div class="fc27-bug">
+    <div class="fc27-brand"><b>FC27</b><span id="bugDiff">HARD</span></div>
+    <div class="fc27-teams">
+      <span class="kit-pip" id="bugHomePip" style="background:#2589ed"></span>
+      <span id="bugHomeName">MCI</span>
+      <span class="fc27-score" id="bugScore">0 - 0</span>
+      <span id="bugAwayName">RMA</span>
+      <span class="kit-pip" id="bugAwayPip" style="background:#e54b4b"></span>
+    </div>
+    <div class="fc27-clock">
+      <span id="bugClock">00:00</span>
+      <small id="bugHalf">1ST</small>
+    </div>
+  </div>
+
+  <div id="staminaWrap"><div id="staminaFill"></div></div>
+  <div id="activePlayerTag">#9 Haaland · 100%</div>
+  <button id="injuryAlertPill">🩹 INJURED PLAYER · Tap to Sub</button>
+
+  <div class="top-right-hud">
+    <button class="hud-btn" id="toggleControlsBtn">🎮 Pad</button>
+    <button class="hud-btn" id="topLeftPause">⏸ Pause</button>
+  </div>
+
+  <canvas id="radar" width="112" height="70"></canvas>
+
+  <div id="penBoard">
+    <span id="penHomeLabel">MCI</span>
+    <div class="pen-dots" id="penHomeDots"></div>
+    <span id="penScoreText" style="color:var(--fc-lime)">0 — 0</span>
+    <div class="pen-dots" id="penAwayDots"></div>
+    <span id="penAwayLabel">RMA</span>
+  </div>
+
+  <div id="toast"></div>
+  <div id="subToast"></div>
+
+  <!-- Full-Screen Swipe-to-Dive Layer when Defending Penalties / GK Trials -->
+  <div id="swipeDiveOverlay">
+    <div class="swipe-hint-pill" id="swipeHintText">🧤 SWIPE TOWARD THE BALL TO DIVE!</div>
+  </div>
+
+  <div id="touchControls">
+    <div id="joyZone">
+      <div id="joyKnob"></div>
+      <div id="joyLabel">DRIBBLE / AIM</div>
+    </div>
+    <div id="actionPad">
+      <button class="touch-btn" id="btnShoot"><div id="shootPowerFill"></div>SHOOT<span>HOLD</span></button>
+      <button class="touch-btn" id="btnPass">PASS<span>GROUND</span></button>
+      <button class="touch-btn" id="btnThrough">LOB<span>THROUGH</span></button>
+      <button class="touch-btn" id="btnSprint">SPRINT<span>FAST</span></button>
+      <button class="touch-btn" id="btnSwitch">SWITCH<span>PLAYER</span></button>
+      <button class="touch-btn" id="btnFoul">TACKLE<span>SLIDE</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* Register PWA Service Worker if supported */
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
+
+  function $(id){ return document.getElementById(id); }
+  function on(id, ev, fn){ var el = $(id); if(el) el.addEventListener(ev, fn); }
+  function show(id){ var el = $(id); if(el) el.style.display = 'flex'; }
+  function hide(id){ var el = $(id); if(el) el.style.display = 'none'; }
+
+  /* Safe Storage Wrapper */
+  var memStore = {};
+  function safeGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return memStore[k] || null; } }
+  function safeSet(k, v){ try { window.localStorage.setItem(k, v); } catch(e){ memStore[k] = v; } }
+  function safeDel(k){ try { window.localStorage.removeItem(k); } catch(e){ delete memStore[k]; } }
+
+  /* 1. FAIL-SAFE INSTANT BOOT SEQUENCE */
+  var bootDone = false;
+  function finishBoot(){
+    if(bootDone) return;
+    bootDone = true;
+    var ld = $('loading');
+    if(ld){
+      ld.style.opacity = '0';
+      setTimeout(function(){ ld.style.display = 'none'; }, 280);
+    }
+    openLoginScreen();
+  }
+
+  var bootPct = 0;
+  var bootTimer = setInterval(function(){
+    bootPct += 20;
+    if(bootPct > 100) bootPct = 100;
+    var fill = $('loadFill'), st = $('loadStatus');
+    if(fill) fill.style.width = bootPct + '%';
+    if(st) st.textContent = 'Preparing stadium… ' + bootPct + '%';
+    if(bootPct >= 100){
+      clearInterval(bootTimer);
+      finishBoot();
+    }
+  }, 90);
+  setTimeout(finishBoot, 900);
+
+  /* 2. AUTHENTIC CLUB KIT PALETTE & CLASH DETECTION (Merged from FC27 Quick-Play) */
+  var CLUB_KITS = {
+    'Manchester City':     ['MCI', 0x6cabdd, 0xffffff, 0x1b1b3a],
+    'Manchester United':   ['MUN', 0xda291c, 0xffffff, 0x111111],
+    'Liverpool':           ['LIV', 0xc8102e, 0xc8102e, 0xf5f5f5],
+    'Arsenal':             ['ARS', 0xef0107, 0xffffff, 0xf2e06a],
+    'Chelsea':             ['CHE', 0x034694, 0x034694, 0xf5f5f5],
+    'Tottenham Hotspur':   ['TOT', 0xf5f5f5, 0x132257, 0x132257],
+    'Newcastle United':    ['NEW', 0x222222, 0x111111, 0xf5f5f5],
+    'Aston Villa':         ['AVL', 0x670e36, 0xffffff, 0x9fd3f2],
+    'West Ham United':     ['WHU', 0x7a263a, 0xffffff, 0x1bb1e7],
+    'Brighton':            ['BHA', 0x0057b8, 0xffffff, 0xfdb913],
+    'Real Madrid':         ['RMA', 0xf5f5f5, 0xf5f5f5, 0x2d2a6e],
+    'Barcelona':           ['BAR', 0xa50044, 0x004d98, 0xf2c200],
+    'Atlético Madrid':     ['ATM', 0xcb3524, 0x1b2a6b, 0x1b2a6b],
+    'Bayern Munich':       ['FCB', 0xdc052d, 0xffffff, 0x1c2b56],
+    'Borussia Dortmund':   ['BVB', 0xfde100, 0x111111, 0x111111],
+    'Bayer Leverkusen':    ['B04', 0xe32221, 0x111111, 0xf5f5f5],
+    'Inter Milan':         ['INT', 0x0068a8, 0x111111, 0xf5f5f5],
+    'AC Milan':            ['MIL', 0xfb090b, 0x111111, 0xf5f5f5],
+    'Juventus':            ['JUV', 0xf5f5f5, 0x111111, 0x1a1a1a],
+    'Napoli':              ['NAP', 0x12a0d7, 0xffffff, 0xf5f5f5],
+    'Paris Saint-Germain': ['PSG', 0x004170, 0x004170, 0xf5f5f5],
+    'Marseille':           ['OM',  0xf5f5f5, 0xf5f5f5, 0x2faee0],
+    'Ajax':                ['AJX', 0xf5f5f5, 0xf5f5f5, 0x111111],
+    'Benfica':             ['BEN', 0xe30613, 0xf5f5f5, 0xf5f5f5],
+    'Porto':               ['POR', 0x0a3d91, 0xf5f5f5, 0xf5f5f5],
+    'Celtic':              ['CEL', 0x00843d, 0xf5f5f5, 0x111111],
+    'Rangers':             ['RAN', 0x1b458f, 0xf5f5f5, 0xf5f5f5],
+    'Galatasaray':         ['GAL', 0xf9a01b, 0xd4001e, 0xd4001e],
+    'Flamengo':            ['FLA', 0xc8102e, 0x111111, 0x111111],
+    'Boca Juniors':        ['BOC', 0x003b7a, 0x003b7a, 0xf9d71c],
+    'Inter Miami':         ['MIA', 0xf7b5cd, 0x111111, 0x111111],
+    'Al Hilal':            ['HIL', 0x0057b8, 0xf5f5f5, 0xf5f5f5]
+  };
+
+  function colorDist(a, b){
+    return Math.hypot(((a>>16)&255)-((b>>16)&255), ((a>>8)&255)-((b>>8)&255), (a&255)-(b&255));
+  }
+
+  function resolveMatchKits(){
+    var isHomeCustom = customClub && homeClub === customClub.name;
+    var isAwayCustom = customClub && awayClub === customClub.name;
+
+    var hEntry = CLUB_KITS[homeClub];
+    var hShirt = isHomeCustom ? parseInt(customClub.primary.replace('#','0x'), 16) : (hEntry ? hEntry[1] : 0x2589ed);
+    var hShort = isHomeCustom ? parseInt(customClub.secondary.replace('#','0x'), 16) : (hEntry ? hEntry[2] : 0x111827);
+    var hCode  = isHomeCustom ? customClub.code : (hEntry ? hEntry[0] : homeClub.slice(0,3).toUpperCase());
+
+    var aEntry = CLUB_KITS[awayClub];
+    var aShirt = isAwayCustom ? parseInt(customClub.primary.replace('#','0x'), 16) : (aEntry ? aEntry[1] : 0xe54b4b);
+    var aShort = isAwayCustom ? parseInt(customClub.secondary.replace('#','0x'), 16) : (aEntry ? aEntry[2] : 0xffffff);
+    var aAlt   = isAwayCustom ? parseInt(customClub.secondary.replace('#','0x'), 16) : (aEntry ? aEntry[3] : 0x1e293b);
+    var aCode  = isAwayCustom ? customClub.code : (aEntry ? aEntry[0] : awayClub.slice(0,3).toUpperCase());
+
+    /* Automatic kit clash resolver */
+    if(colorDist(hShirt, aShirt) < 110){
+      aShirt = colorDist(hShirt, aAlt) >= 110 ? aAlt : 0xfacc15;
+    }
+    return {
+      home: { code: hCode, shirt: hShirt, shorts: hShort },
+      away: { code: aCode, shirt: aShirt, shorts: aShort }
+    };
+  }
+
+  /* 3. MANAGER ACCOUNTS, PER-PROFILE ECONOMY (£15,000,000 START), XP & PERSISTENCE */
+  var accountsDB = {};
+  try { accountsDB = JSON.parse(safeGet('fc27_accounts_v1') || '{}'); } catch(e){}
+  var currentAccountKey = null;
+
+  function saveAccountsDB(){
+    safeSet('fc27_accounts_v1', JSON.stringify(accountsDB));
+  }
+
+  function storageKeyFor(field){
+    return currentAccountKey ? ('fc27_u_' + currentAccountKey + '_' + field) : ('fc27_guest_' + field);
+  }
+
+  var xpPoints = 0;
+  var clubFunds = 15000000;
+  var customClub = null;
+  var ownedClubs = [];
+  var signedPlayers = [];
+  var careerProgress = {};
+
+  function loadProfileState(acctKey){
+    currentAccountKey = acctKey || null;
+    xpPoints = parseInt(safeGet(storageKeyFor('xp')) || '0', 10) || 0;
+    var rawFunds = safeGet(storageKeyFor('funds'));
+    clubFunds = rawFunds !== null ? parseInt(rawFunds, 10) : 15000000;
+    if(isNaN(clubFunds)) clubFunds = 15000000;
+
+    customClub = null;
+    try { customClub = JSON.parse(safeGet(storageKeyFor('custom_club')) || 'null'); } catch(e){}
+    ownedClubs = [];
+    try { ownedClubs = JSON.parse(safeGet(storageKeyFor('owned_clubs')) || '[]'); } catch(e){}
+    signedPlayers = [];
+    try { signedPlayers = JSON.parse(safeGet(storageKeyFor('signed_players')) || '[]'); } catch(e){}
+    careerProgress = {};
+    try { careerProgress = JSON.parse(safeGet(storageKeyFor('career_stars')) || '{}'); } catch(e){}
+
+    clubs = BASE_CLUBS.slice().sort();
+    syncCustomClubInList();
+    homeClub = customClub ? customClub.name : 'Manchester City';
+    awayClub = 'Real Madrid';
+    if($('homeTeam')){
+      fillSelect($('homeTeam'), '');
+      fillSelect($('awayTeam'), '');
+      $('homeTeam').value = homeClub;
+      $('awayTeam').value = awayClub;
+    }
+    if(typeof refreshClubUI === 'function') refreshClubUI();
+    if(typeof updateCareerSummary === 'function') updateCareerSummary();
+
+    var badgeLabel = '👤 Guest · Switch';
+    if(currentAccountKey && accountsDB[currentAccountKey]){
+      var acc = accountsDB[currentAccountKey];
+      badgeLabel = '👤 ' + acc.name + (acc.nation ? ' (' + acc.nation + ')' : '') + ' · Logout';
+    }
+    if($('managerProfileBadge')) $('managerProfileBadge').textContent = badgeLabel;
+    syncEconomyUI();
+  }
+
+  function renderSavedProfiles(){
+    var box = $('savedProfilesList');
+    if(!box) return;
+    box.innerHTML = '';
+    var keys = Object.keys(accountsDB);
+    if(keys.length === 0){
+      box.innerHTML = '<div class="muted" style="padding:14px;text-align:center">No saved manager profiles yet.<br>Create an account on the right or tap <b>Play as Guest</b>.</div>';
+      return;
+    }
+    keys.forEach(function(k){
+      var acc = accountsDB[k];
+      var savedFunds = parseInt(safeGet('fc27_u_' + k + '_funds') || '15000000', 10);
+      var item = document.createElement('button');
+      item.className = 'profile-item';
+      item.innerHTML =
+        '<div>' +
+          '<div style="font-size:12.5px;font-weight:900">👔 ' + esc(acc.name) + '</div>' +
+          '<div class="muted" style="font-size:10.5px">@' + esc(acc.username) + (acc.nation ? ' · ' + esc(acc.nation) : '') + '</div>' +
+        '</div>' +
+        '<div style="text-align:right">' +
+          '<div style="font-size:11px;font-weight:900;color:var(--fc-lime)">' + formatMoney(savedFunds) + '</div>' +
+          '<div class="muted" style="font-size:9.5px">Tap to Select</div>' +
+        '</div>';
+      item.onclick = function(){
+        document.querySelectorAll('.profile-item').forEach(function(el){ el.classList.remove('active'); });
+        item.classList.add('active');
+        $('tabSignIn').click();
+        $('loginUserInput').value = acc.username;
+        $('loginPinInput').value = '';
+        $('loginPinInput').focus();
+        $('loginFeedback').textContent = 'Enter PIN for ' + acc.name + ' and tap Sign In.';
+      };
+      box.appendChild(item);
+    });
+  }
+
+  function openLoginScreen(){
+    $('home').style.display = 'none';
+    $('loginFeedback').textContent = '';
+    renderSavedProfiles();
+    $('loginScreen').style.display = 'flex';
+  }
+
+  function enterDashboardWithProfile(acctKey){
+    loadProfileState(acctKey);
+    $('loginScreen').style.display = 'none';
+    $('home').style.display = 'block';
+  }
+
+  on('tabSignIn', 'click', function(){
+    $('tabSignIn').classList.add('active'); $('tabRegister').classList.remove('active');
+    $('signInForm').style.display = 'block'; $('registerForm').style.display = 'none';
+    $('loginFeedback').textContent = '';
+  });
+  on('tabRegister', 'click', function(){
+    $('tabRegister').classList.add('active'); $('tabSignIn').classList.remove('active');
+    $('registerForm').style.display = 'block'; $('signInForm').style.display = 'none';
+    $('loginFeedback').textContent = '';
+  });
+
+  on('guestLoginBtn', 'click', function(){
+    enterDashboardWithProfile(null);
+  });
+
+  on('submitRegisterBtn', 'click', function(){
+    var name = ($('regNameInput').value || '').trim();
+    var user = ($('regUserInput').value || '').trim().toLowerCase();
+    var pin = ($('regPinInput').value || '').trim();
+    var nation = ($('regNationInput').value || '').trim();
+    if(name.length < 2){ $('loginFeedback').textContent = 'Please enter your Manager Name.'; return; }
+    if(user.length < 3){ $('loginFeedback').textContent = 'Username/Email must be at least 3 characters.'; return; }
+    if(pin.length < 3){ $('loginFeedback').textContent = 'Please create a PIN/password (at least 3 characters).'; return; }
+    var key = user.replace(/[^a-z0-9_@.-]/g, '_');
+    if(accountsDB[key]){ $('loginFeedback').textContent = 'That username is already registered. Switch to Sign In!'; return; }
+    accountsDB[key] = { name: name, username: user, pin: pin, nation: nation };
+    saveAccountsDB();
+    safeSet('fc27_u_' + key + '_funds', '15000000');
+    safeSet('fc27_u_' + key + '_xp', '0');
+    enterDashboardWithProfile(key);
+  });
+
+  on('submitSignInBtn', 'click', function(){
+    var user = ($('loginUserInput').value || '').trim().toLowerCase();
+    var pin = ($('loginPinInput').value || '').trim();
+    if(!user){ $('loginFeedback').textContent = 'Enter your username/email or select a saved profile.'; return; }
+    var key = user.replace(/[^a-z0-9_@.-]/g, '_');
+    var acc = accountsDB[key];
+    if(!acc){ $('loginFeedback').textContent = 'Account not found. Tap "Create Account" to register!'; return; }
+    if(acc.pin !== pin){ $('loginFeedback').textContent = '❌ Incorrect PIN/password. Try again.'; return; }
+    enterDashboardWithProfile(key);
+  });
+
+  on('managerProfileBadge', 'click', openLoginScreen);
+
+  function formatMoney(val){
+    var sign = val < 0 ? '-' : '';
+    return sign + '£' + Math.abs(Math.round(val)).toLocaleString('en-US');
+  }
+
+  function updateFunds(delta){
+    clubFunds += delta;
+    safeSet(storageKeyFor('funds'), String(clubFunds));
+    syncEconomyUI();
+  }
+
+  function addXP(pts){
+    xpPoints += pts;
+    safeSet(storageKeyFor('xp'), String(xpPoints));
+    syncEconomyUI();
+  }
+
+  function syncEconomyUI(){
+    var lvl = Math.floor(xpPoints / 250) + 1;
+    if($('xpBadge')) $('xpBadge').textContent = 'LVL ' + lvl + ' · ' + xpPoints + ' XP';
+    if($('treasuryBadge')) $('treasuryBadge').textContent = formatMoney(clubFunds);
+    if($('createClubFunds')) $('createClubFunds').textContent = formatMoney(clubFunds);
+    if($('marketBalanceText')) $('marketBalanceText').textContent = 'Balance: ' + formatMoney(clubFunds);
+  }
+  syncEconomyUI();
+
+  /* 4. CLUBS, CRESTS, CUSTOM CLUB CREATOR & DELETE (-£10,000,000) */
+  var BASE_CLUBS = [
+    "Manchester City","Manchester United","Liverpool","Arsenal","Chelsea","Tottenham Hotspur","Newcastle United","Aston Villa","West Ham United","Brighton",
+    "Real Madrid","Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Real Betis","Sevilla","Valencia","Villarreal","Girona",
+    "Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Eintracht Frankfurt","VfB Stuttgart","SC Freiburg","Wolfsburg",
+    "Inter Milan","AC Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina","Bologna","Torino",
+    "Paris Saint-Germain","Marseille","Monaco","Lille","Lyon","Nice","Lens","Rennes",
+    "Ajax","PSV Eindhoven","Feyenoord","Benfica","Porto","Sporting CP","Celtic","Rangers","Galatasaray","Fenerbahçe",
+    "Inter Miami","LA Galaxy","LAFC","Flamengo","Palmeiras","River Plate","Boca Juniors","Al Hilal","Al Nassr"
+  ];
+  var clubs = BASE_CLUBS.slice().sort();
+
+  var homeClub = customClub ? customClub.name : 'Manchester City';
+  var awayClub = 'Real Madrid';
+  var activeFormation = '4-3-3';
+  var matchMinutes = 10;
+  var weatherMode = 'night_clear';
+  var stadiumMats = {};
+  var stadiumId = safeGet('fc27_stadium') || 'arena';
+  var STADIUMS = [
+    { id:'arena', icon:'🏟', name:'Grand Arena', desc:'Modern floodlit bowl', stand:0x1a2836, outer:0x104929, g1:'#25944f', g2:'#1a7340', hemi:0xdbeafe, ground:0x1e462a, weather:'night_clear',
+      pal:[[.9,.2,.2],[.2,.5,.95],[.95,.95,.95],[.98,.8,.2],[.35,.35,.42],[.2,.75,.45]],
+      brands:['FC27','SKYLINE','VELOCITY','NOVA BANK','APEX','FC27','HORIZON','TURBO'], bcols:['#0f3d7a','#7f1d1d','#14532d','#4c1d95','#92400e','#0f3d7a','#134e4a','#831843'] },
+    { id:'heritage', icon:'🧱', name:'Heritage Park', desc:'Brick terraces, rainy night', stand:0x6b2f27, outer:0x1c5a30, g1:'#2e9a4a', g2:'#237b3a', hemi:0xffe4d0, ground:0x3a2218, weather:'night_rain',
+      pal:[[.9,.15,.15],[.95,.95,.95],[.9,.15,.15],[.2,.2,.25],[.95,.85,.3]],
+      brands:['HERITAGE','BREWERY','RAILWAY','FC27','COAL & CO','POST','HERITAGE','CLUB'], bcols:['#5b1a14','#3b2412','#1f3b2a','#5b1a14','#222','#7f1d1d','#5b1a14','#3b2412'] },
+    { id:'neon', icon:'🌃', name:'Neon Dome', desc:'Cyber lights, glowing rim', stand:0x141a3a, outer:0x0a1f30, g1:'#0f8f7d', g2:'#0b7066', hemi:0xa5b4fc, ground:0x1b1b4a, weather:'night_clear',
+      pal:[[.13,.83,.93],[.94,.67,.99],[.55,.36,.96],[.95,.95,1],[.2,.9,.6]],
+      brands:['NEON','CYBER','PULSE','FC27','VOLT','GRID','NEON','SYNTH'], bcols:['#0e7490','#a21caf','#4338ca','#0f172a','#be185d','#0e7490','#4338ca','#0f172a'] },
+    { id:'harbour', icon:'🌅', name:'Harbour Sunset', desc:'Sandstone ground by the sea', stand:0xb08a5a, outer:0x2f6b3a, g1:'#3fa04f', g2:'#2f8541', hemi:0xffd9a8, ground:0x5a3b2a, weather:'sunset_clear',
+      pal:[[.95,.95,.95],[.2,.5,.95],[.98,.75,.2],[.9,.3,.25],[.2,.75,.7]],
+      brands:['HARBOUR','FERRY','OLIVE','FC27','SEA & CO','MALTA','HARBOUR','SUN'], bcols:['#0f4c75','#7c2d12','#3f6212','#0f4c75','#134e4a','#7f1d1d','#0f4c75','#b45309'] },
+    { id:'alpine', icon:'🏔', name:'Alpine Snow Arena', desc:'Mountains, snowfall, daylight', stand:0x3a4a5c, outer:0xdbe7f0, g1:'#2c8f55', g2:'#217a46', hemi:0xe8f2ff, ground:0x9fb3c4, weather:'day_snow',
+      pal:[[.9,.2,.2],[.95,.95,.98],[.2,.45,.9],[.1,.1,.15],[.95,.7,.2]],
+      brands:['ALPINE','SKI','CHALET','FC27','GLACIER','PEAK','ALPINE','FROST'], bcols:['#1e3a5f','#7f1d1d','#334155','#1e3a5f','#0e7490','#334155','#1e3a5f','#4c1d95'] }
+  ];
+  function curStadium(){ for(var i=0;i<STADIUMS.length;i++) if(STADIUMS[i].id === stadiumId) return STADIUMS[i]; return STADIUMS[0]; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function hex6(n){ return ('000000' + n.toString(16)).slice(-6); }
+
+  function renderCrest(svgId, codeText, colA, colB){
+    var svg = $(svgId);
+    if(!svg) return;
+    var code = (codeText || 'CLB').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
+    svg.innerHTML =
+      '<path d="M32 4 L56 14 L52 42 C50 52 32 60 32 60 C32 60 14 52 12 42 L8 14 Z" fill="'+colA+'" stroke="#ffffff" stroke-width="3"/>' +
+      '<path d="M32 8 L51 16 L48 40 C46 48 32 55 32 55 Z" fill="'+colB+'" opacity="0.4"/>' +
+      '<text x="32" y="38" text-anchor="middle" fill="#ffffff" stroke="#081018" stroke-width="2.5" paint-order="stroke" font-size="14" font-weight="900" font-family="Arial,sans-serif">'+code+'</text>';
+  }
+
+  function syncCustomClubInList(){
+    if(customClub && clubs.indexOf(customClub.name) === -1){
+      clubs.unshift(customClub.name);
+    }
+    if($('teamCount')) $('teamCount').textContent = clubs.length;
+  }
+  syncCustomClubInList();
+
+  function refreshClubUI(){
+    $('homeClubTitle').textContent = homeClub;
+    $('awayClubTitle').textContent = awayClub;
+    var isHomeCustom = customClub && homeClub === customClub.name;
+    var kits = resolveMatchKits();
+    var hColA = '#' + hex6(kits.home.shirt);
+    var hColB = '#' + hex6(kits.home.shorts);
+    var aColA = '#' + hex6(kits.away.shirt);
+    var aColB = '#' + hex6(kits.away.shorts);
+    renderCrest('homeCrestSvg', kits.home.code, hColA, hColB);
+    renderCrest('awayCrestSvg', kits.away.code, aColA, aColB);
+    $('homeStadiumTag').textContent = isHomeCustom && customClub.stadium ? ('HOME · ' + customClub.stadium.toUpperCase()) : ('HOME · ' + curStadium().name.toUpperCase());
+    if($('bugHomePip')) $('bugHomePip').style.background = hColA;
+    if($('bugAwayPip')) $('bugAwayPip').style.background = aColA;
+  }
+  refreshClubUI();
+
+  function fillSelect(sel, q){
+    if(!sel) return;
+    var old = sel.value;
+    sel.innerHTML = '';
+    clubs.filter(function(c){ return c.toLowerCase().indexOf((q||'').toLowerCase()) !== -1; }).forEach(function(c){
+      var o = document.createElement('option');
+      o.value = o.textContent = c;
+      sel.appendChild(o);
+    });
+    if(old) sel.value = old;
+  }
+  fillSelect($('homeTeam'), '');
+  fillSelect($('awayTeam'), '');
+  $('homeTeam').value = homeClub;
+  $('awayTeam').value = awayClub;
+
+  on('homeSearch', 'input', function(e){ fillSelect($('homeTeam'), e.target.value); });
+  on('awaySearch', 'input', function(e){ fillSelect($('awayTeam'), e.target.value); });
+  on('openTeams', 'click', function(){ show('teamPanel'); });
+  on('pickHomeBox', 'click', function(){ show('teamPanel'); });
+  on('pickAwayBox', 'click', function(){ show('teamPanel'); });
+  document.querySelectorAll('.closeTeams').forEach(function(b){ b.onclick = function(){ hide('teamPanel'); }; });
+  on('saveTeams', 'click', function(){
+    homeClub = $('homeTeam').value || homeClub;
+    awayClub = $('awayTeam').value || awayClub;
+    refreshClubUI();
+    hide('teamPanel');
+  });
+
+  on('swapClubsBtn', 'click', function(){
+    var tmp = homeClub; homeClub = awayClub; awayClub = tmp;
+    $('homeTeam').value = homeClub; $('awayTeam').value = awayClub;
+    refreshClubUI();
+  });
+
+  on('randomDerbyBtn', 'click', function(){
+    var derbies = [
+      ['Manchester City','Manchester United'],['Real Madrid','Barcelona'],['Liverpool','Arsenal'],
+      ['Inter Milan','AC Milan'],['Bayern Munich','Borussia Dortmund'],['Boca Juniors','River Plate'],
+      ['Celtic','Rangers'],['Galatasaray','Fenerbahçe']
+    ];
+    var d = derbies[Math.floor(Math.random() * derbies.length)];
+    homeClub = d[0]; awayClub = d[1];
+    $('homeTeam').value = homeClub; $('awayTeam').value = awayClub;
+    refreshClubUI();
+  });
+
+  /* CUSTOM CLUB CREATOR & TWO-TAP DELETE (-£10,000,000) */
+  var deleteCustomArmed = false;
+
+  function renderCustomLineupSummary(){
+    var capName = (customClub && customClub.captain) ? customClub.captain : 'Haaland';
+    var extra = signedPlayers.map(function(s){ return s.name + ' (' + s.ovr + ')'; }).join(', ');
+    $('customLineupPreview').innerHTML =
+      '<b>Starting XI Preview:</b> GK Ederson · DEF Walker, Dias, Stones, Gvardiol · MID Rodri, De Bruyne, Bernardo · FWD Foden, <b>' + capName + ' (C)</b>, Doku' +
+      (extra ? '<br><span style="color:var(--fc-lime)">Signed Stars: ' + extra + '</span>' : '');
+  }
+
+  function openCreateClubModal(){
+    deleteCustomArmed = false;
+    $('deleteCustomClubBtn').textContent = '🗑 Delete Club (-£10,000,000)';
+    $('createClubMsg').textContent = '';
+    $('createClubFunds').textContent = formatMoney(clubFunds);
+    if(customClub){
+      $('customClubNameInput').value = customClub.name;
+      $('customClubCodeInput').value = customClub.code;
+      $('customStadiumInput').value = customClub.stadium || '';
+      $('customCaptainInput').value = customClub.captain || '';
+      $('customKitPrimary').value = customClub.primary;
+      $('customKitSecondary').value = customClub.secondary;
+      $('deleteCustomClubBtn').style.display = 'inline-block';
+    } else {
+      $('customClubNameInput').value = '';
+      $('customClubCodeInput').value = '';
+      $('customStadiumInput').value = '';
+      $('customCaptainInput').value = '';
+      $('customKitPrimary').value = '#2589ed';
+      $('customKitSecondary').value = '#facc15';
+      $('deleteCustomClubBtn').style.display = 'none';
+    }
+    renderCustomLineupSummary();
+    show('createClubPanel');
+  }
+
+  on('openCreateClubBtn', 'click', openCreateClubModal);
+  on('closeCreateClubBtn', 'click', function(){ hide('createClubPanel'); });
+
+  on('saveCustomClubBtn', 'click', function(){
+    var name = ($('customClubNameInput').value || '').trim();
+    var code = ($('customClubCodeInput').value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    var stadium = ($('customStadiumInput').value || '').trim() || (name + ' Stadium');
+    var captain = ($('customCaptainInput').value || '').trim() || 'Haaland';
+    if(name.length < 3){
+      $('createClubMsg').textContent = 'Enter a club name (at least 3 characters).';
+      return;
+    }
+    if(code.length < 2) code = name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'FC';
+    if(customClub && customClub.name !== name){
+      var oldIdx = clubs.indexOf(customClub.name);
+      if(oldIdx !== -1) clubs.splice(oldIdx, 1);
+    }
+    customClub = {
+      name: name,
+      code: code,
+      stadium: stadium,
+      captain: captain,
+      primary: $('customKitPrimary').value || '#2589ed',
+      secondary: $('customKitSecondary').value || '#facc15'
+    };
+    safeSet(storageKeyFor('custom_club'), JSON.stringify(customClub));
+    syncCustomClubInList();
+    homeClub = customClub.name;
+    fillSelect($('homeTeam'), '');
+    fillSelect($('awayTeam'), '');
+    $('homeTeam').value = homeClub;
+    refreshClubUI();
+    renderCustomLineupSummary();
+    deleteCustomArmed = false;
+    $('deleteCustomClubBtn').textContent = '🗑 Delete Club (-£10,000,000)';
+    $('deleteCustomClubBtn').style.display = 'inline-block';
+    $('createClubMsg').textContent = '✅ ' + customClub.name + ' saved and selected as your Home Club!';
+  });
+
+  on('deleteCustomClubBtn', 'click', function(){
+    if(!customClub) return;
+    if(!deleteCustomArmed){
+      deleteCustomArmed = true;
+      $('deleteCustomClubBtn').textContent = '⚠️ Tap Again to Confirm (-£10,000,000)';
+      $('createClubMsg').textContent = 'Warning: Dissolving "' + customClub.name + '" will deduct £10,000,000 from your balance.';
+      return;
+    }
+    var deletedName = customClub.name;
+    var idx = clubs.indexOf(deletedName);
+    if(idx !== -1) clubs.splice(idx, 1);
+    customClub = null;
+    safeDel(storageKeyFor('custom_club'));
+    if(homeClub === deletedName) homeClub = 'Manchester City';
+    if(awayClub === deletedName) awayClub = 'Real Madrid';
+    fillSelect($('homeTeam'), '');
+    fillSelect($('awayTeam'), '');
+    $('homeTeam').value = homeClub;
+    $('awayTeam').value = awayClub;
+    $('teamCount').textContent = clubs.length;
+    refreshClubUI();
+    updateFunds(-10000000);
+    deleteCustomArmed = false;
+    $('customClubNameInput').value = '';
+    $('customClubCodeInput').value = '';
+    $('customStadiumInput').value = '';
+    $('customCaptainInput').value = '';
+    $('deleteCustomClubBtn').style.display = 'none';
+    $('deleteCustomClubBtn').textContent = '🗑 Delete Club (-£10,000,000)';
+    $('createClubMsg').textContent = '🗑 "' + deletedName + '" dissolved. -£10,000,000 deducted.';
+  });
+
+  /* 5. TRANSFER MARKET & CLUB ACQUISITIONS */
+  var MARKET_STARS = [
+    { id:'mbappe',    num:7,  name:'Mbappé',     role:'fwd', ovr:92, price:18000000 },
+    { id:'vinicius',  num:20, name:'Vini Jr.',   role:'fwd', ovr:91, price:16500000 },
+    { id:'bellingham',num:5,  name:'Bellingham', role:'mid', ovr:91, price:16000000 },
+    { id:'yamal',     num:19, name:'L. Yamal',   role:'fwd', ovr:89, price:13500000 },
+    { id:'saliba',    num:2,  name:'Saliba',     role:'def', ovr:89, price:12000000 },
+    { id:'courtois',  num:1,  name:'Courtois',   role:'gk',  ovr:90, price:11500000 },
+    { id:'palmer',    num:10, name:'C. Palmer',  role:'mid', ovr:88, price:11000000 },
+    { id:'saka',      num:7,  name:'B. Saka',    role:'fwd', ovr:89, price:13000000 }
+  ];
+
+  var MARKET_CLUBS = [
+    { name:'Real Madrid',         price:35000000 },
+    { name:'Manchester City',     price:34000000 },
+    { name:'Bayern Munich',       price:30000000 },
+    { name:'Arsenal',             price:28000000 },
+    { name:'Barcelona',           price:29000000 },
+    { name:'Liverpool',           price:28500000 },
+    { name:'Paris Saint-Germain', price:27000000 },
+    { name:'Inter Milan',         price:25000000 }
+  ];
+
+  function renderMarketUI(){
+    $('marketBalanceText').textContent = 'Balance: ' + formatMoney(clubFunds);
+    var pGrid = $('marketPlayersView');
+    pGrid.innerHTML = '';
+    MARKET_STARS.forEach(function(pl){
+      var owned = signedPlayers.some(function(s){ return s.id === pl.id; });
+      var card = document.createElement('div');
+      card.className = 'ch-card';
+      card.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<span class="pos-tag">' + pl.role.toUpperCase() + '</span>' +
+          '<b style="color:var(--gold);font-size:11px">OVR ' + pl.ovr + '</b>' +
+        '</div>' +
+        '<div style="font-size:13px;font-weight:900">#' + pl.num + ' ' + pl.name + '</div>' +
+        '<div class="muted" style="font-size:11px">' + formatMoney(pl.price) + '</div>' +
+        '<button style="padding:5px 8px;font-size:11px;margin-top:4px;' + (owned ? 'background:#14532d;border-color:#4ade80' : 'background:var(--gold);color:#101820;border:0') + '">' +
+          (owned ? '✓ In Starting XI' : 'Buy Player') +
+        '</button>';
+      card.querySelector('button').onclick = function(){
+        if(owned){ $('marketMsg').textContent = pl.name + ' is already in your starting squad!'; return; }
+        if(clubFunds < pl.price){ $('marketMsg').textContent = 'Insufficient funds! Win matches to earn more £.'; return; }
+        updateFunds(-pl.price);
+        signedPlayers.push(pl);
+        safeSet(storageKeyFor('signed_players'), JSON.stringify(signedPlayers));
+        $('marketMsg').textContent = '✅ Signed ' + pl.name + ' (OVR ' + pl.ovr + ') into your starting lineup!';
+        renderMarketUI();
+      };
+      pGrid.appendChild(card);
+    });
+
+    var ownedBox = $('ownedClubsSection');
+    ownedBox.innerHTML = '';
+    if(ownedClubs.length > 0){
+      var hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px';
+      hdr.textContent = 'YOUR OWNED CLUBS (Delete costs £10,000,000)';
+      ownedBox.appendChild(hdr);
+      var rowWrap = document.createElement('div');
+      rowWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px';
+      ownedClubs.forEach(function(cName){
+        var pill = document.createElement('div');
+        pill.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:9px;background:#0f2434;border:1px solid rgba(255,255,255,0.2);font-size:11px;font-weight:800';
+        pill.innerHTML = '<span>🏆 ' + cName + '</span>' +
+          '<button class="use-owned-btn" style="padding:3px 7px;font-size:10px;background:#1e3a5f">Select</button>' +
+          '<button class="del-owned-btn" style="padding:3px 7px;font-size:10px;background:#7f1d1d;border-color:#f87171">Delete (-£10M)</button>';
+        pill.querySelector('.use-owned-btn').onclick = function(){
+          homeClub = cName; $('homeTeam').value = homeClub; refreshClubUI();
+          $('marketMsg').textContent = 'Selected ' + cName + ' as your active Home Club!';
+        };
+        pill.querySelector('.del-owned-btn').onclick = function(){
+          if(pill.dataset.armed !== '1'){
+            pill.dataset.armed = '1';
+            pill.querySelector('.del-owned-btn').textContent = 'Confirm -£10M?';
+            $('marketMsg').textContent = '⚠️ Tap "Confirm -£10M?" again to delete ' + cName + ' (-£10,000,000).';
+            return;
+          }
+          ownedClubs = ownedClubs.filter(function(x){ return x !== cName; });
+          safeSet(storageKeyFor('owned_clubs'), JSON.stringify(ownedClubs));
+          updateFunds(-10000000);
+          $('marketMsg').textContent = '🗑 Deleted ' + cName + ' from owned clubs (-£10,000,000).';
+          renderMarketUI();
+        };
+        rowWrap.appendChild(pill);
+      });
+      ownedBox.appendChild(rowWrap);
+    }
+
+    var cGrid = $('marketClubsGrid');
+    cGrid.innerHTML = '';
+    MARKET_CLUBS.forEach(function(mc){
+      var isOwned = ownedClubs.indexOf(mc.name) !== -1;
+      var card = document.createElement('div');
+      card.className = 'ch-card';
+      card.innerHTML =
+        '<div style="font-size:12.5px;font-weight:900">' + mc.name + '</div>' +
+        '<div class="muted" style="font-size:11px">' + formatMoney(mc.price) + '</div>' +
+        '<button style="padding:5px 8px;font-size:11px;margin-top:4px;' + (isOwned ? 'background:#14532d;border-color:#4ade80' : 'background:var(--gold);color:#101820;border:0') + '">' +
+          (isOwned ? '✓ Owned Club' : 'Buy Club') +
+        '</button>';
+      card.querySelector('button').onclick = function(){
+        if(isOwned){
+          homeClub = mc.name; $('homeTeam').value = homeClub; refreshClubUI();
+          $('marketMsg').textContent = 'Switched active Home Club to ' + mc.name + '!';
+          return;
+        }
+        if(clubFunds < mc.price){ $('marketMsg').textContent = 'Insufficient treasury funds to buy ' + mc.name + '!'; return; }
+        updateFunds(-mc.price);
+        ownedClubs.push(mc.name);
+        safeSet(storageKeyFor('owned_clubs'), JSON.stringify(ownedClubs));
+        homeClub = mc.name; $('homeTeam').value = homeClub; refreshClubUI();
+        $('marketMsg').textContent = '🎉 Purchased ' + mc.name + ' and set as your Home Club!';
+        renderMarketUI();
+      };
+      cGrid.appendChild(card);
+    });
+  }
+
+  on('openMarketBtn', 'click', function(){ $('marketMsg').textContent = ''; renderMarketUI(); show('marketPanel'); });
+  on('closeMarketBtn', 'click', function(){ hide('marketPanel'); });
+  on('tabBuyPlayers', 'click', function(){
+    $('tabBuyPlayers').classList.add('active'); $('tabBuyClubs').classList.remove('active');
+    $('marketPlayersView').style.display = 'grid'; $('marketClubsView').style.display = 'none';
+  });
+  on('tabBuyClubs', 'click', function(){
+    $('tabBuyClubs').classList.add('active'); $('tabBuyPlayers').classList.remove('active');
+    $('marketClubsView').style.display = 'block'; $('marketPlayersView').style.display = 'none';
+  });
+
+  var formationHints = {
+    '4-3-3': 'Balanced Wing Play',
+    '4-4-2': 'Twin Striker Direct',
+    '4-2-3-1': 'Midfield Possession',
+    '3-5-2': 'High Wingback Press'
+  };
+  document.querySelectorAll('#formationBar .form-pill').forEach(function(btn){
+    btn.onclick = function(){
+      document.querySelectorAll('#formationBar .form-pill').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeFormation = btn.dataset.form;
+      $('formationHint').textContent = formationHints[activeFormation] || '';
+    };
+  });
+
+  var durations = [10, 5, 3];
+  on('cycleDurationBtn', 'click', function(){
+    var idx = (durations.indexOf(matchMinutes) + 1) % durations.length;
+    matchMinutes = durations[idx];
+    $('cycleDurationBtn').textContent = '⏱ ' + matchMinutes + ' Min (90:00)';
+  });
+
+  var weathers = [
+    ['night_clear', '🌙 Night · Clear'],
+    ['sunset_clear', '🌅 Sunset · Clear'],
+    ['night_rain', '🌧 Night · Rain'],
+    ['day_snow', '❄ Day · Snow']
+  ];
+  on('cycleWeatherBtn', 'click', function(){
+    var idx = 0;
+    for(var i=0;i<weathers.length;i++) if(weathers[i][0] === weatherMode) idx = (i + 1) % weathers.length;
+    weatherMode = weathers[idx][0];
+    $('cycleWeatherBtn').textContent = weathers[idx][1];
+    $('weatherSelect').value = weatherMode;
+    applyEnvironmentSettings();
+  });
+  on('weatherSelect', 'change', function(e){
+    weatherMode = e.target.value;
+    for(var i=0;i<weathers.length;i++) if(weathers[i][0] === weatherMode) $('cycleWeatherBtn').textContent = weathers[i][1];
+    applyEnvironmentSettings();
+  });
+
+  /* 6. 55 VARIED CAREER CHALLENGES */
+  var CAREER_CHALLENGES = [];
+  for(var cIdx=0; cIdx<55; cIdx++){
+    var cid = cIdx + 1;
+    var cat, kind, badge, title, desc, targetCount, timeLimit, defenders, wallCount;
+    if(cid <= 10){
+      cat = 'slalom'; kind = 'slalom'; badge = 'SLALOM GATES';
+      targetCount = 3 + (cid % 4);
+      timeLimit = 24 + targetCount * 3;
+      defenders = cid > 5 ? 1 : 0; wallCount = 0;
+      title = 'Slalom Run #' + cid;
+      desc = 'Dribble through ' + targetCount + ' yellow gates & finish!';
+    } else if(cid <= 20){
+      cat = 'targets'; kind = 'target_ring'; badge = 'TARGET RINGS';
+      targetCount = 1 + ((cid - 11) % 3);
+      timeLimit = 26 + targetCount * 6;
+      defenders = 0; wallCount = 0;
+      title = 'Top-Corner Sniper #' + (cid - 10);
+      desc = 'Hit ' + targetCount + ' glowing red goal target ring' + (targetCount>1?'s':'') + '!';
+    } else if(cid <= 30){
+      cat = 'passing'; kind = 'pass_assist'; badge = 'PASSING TRIAL';
+      targetCount = 2 + ((cid - 21) % 3);
+      timeLimit = 25 + targetCount * 5;
+      defenders = 1 + Math.floor((cid - 21) / 4); wallCount = 0;
+      title = 'Playmaker Vision #' + (cid - 20);
+      desc = 'Pass into ' + targetCount + ' green receiver zone' + (targetCount>1?'s':'') + '!';
+    } else if(cid <= 38){
+      cat = 'defending'; kind = 'gk_save'; badge = 'GK CLEAN SHEET';
+      targetCount = 2 + ((cid - 31) % 3);
+      timeLimit = 35;
+      defenders = 0; wallCount = 0;
+      title = 'Golden Glove #' + (cid - 30);
+      desc = 'Swipe on screen to make ' + targetCount + ' goalkeeper save' + (targetCount>1?'s':'') + '!';
+    } else if(cid <= 46){
+      cat = 'freekicks'; kind = 'freekick'; badge = 'FREE KICK WALL';
+      targetCount = 1 + (cid > 43 ? 1 : 0);
+      timeLimit = 28 + (targetCount - 1) * 12;
+      defenders = 0; wallCount = Math.min(5, 3 + Math.floor((cid - 39) / 3));
+      title = 'Dead-Ball Master #' + (cid - 38);
+      desc = 'Curl ' + targetCount + ' free kick' + (targetCount>1?'s':'') + ' past a ' + wallCount + '-man wall!';
+    } else {
+      cat = 'boss'; kind = 'boss_combo'; badge = 'BOSS SCENARIO';
+      targetCount = 2;
+      timeLimit = 38;
+      defenders = 3; wallCount = 0;
+      title = 'Final Boss Trial #' + (cid - 46);
+      desc = 'Beat 3 defenders & score 2 goals in 38s!';
+    }
+    CAREER_CHALLENGES.push({
+      id: cid, cat: cat, kind: kind, badge: badge,
+      title: title, desc: desc, targetCount: targetCount,
+      timeLimit: timeLimit, defenders: defenders, wallCount: wallCount
+    });
+  }
+
+  function updateCareerSummary(){
+    var stars = 0, done = 0;
+    CAREER_CHALLENGES.forEach(function(ch){
+      var s = careerProgress[ch.id] || 0;
+      stars += s; if(s > 0) done++;
+    });
+    if($('careerSummary')) $('careerSummary').textContent = done + '/55 · ' + stars + '★';
+    if($('careerProgressText')) $('careerProgressText').textContent = 'Completed ' + done + '/55 · Stars: ' + stars + '/165★';
+  }
+  updateCareerSummary();
+
+  var activeCareerCat = 'all';
+  function renderCareerGrid(){
+    var q = ($('careerSearch').value || '').toLowerCase();
+    var grid = $('challengeGrid');
+    grid.innerHTML = '';
+    CAREER_CHALLENGES.filter(function(ch){
+      if(activeCareerCat !== 'all' && ch.cat !== activeCareerCat) return false;
+      if(q && ch.title.toLowerCase().indexOf(q) === -1 && ch.desc.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    }).forEach(function(ch){
+      var s = careerProgress[ch.id] || 0;
+      var card = document.createElement('button');
+      card.className = 'ch-card';
+      card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--gold);font-size:11px">#' + ch.id + '</b><span class="ch-badge">' + ch.badge + '</span></div>' +
+        '<div style="font-size:12px;font-weight:800">' + ch.title + '</div>' +
+        '<div class="muted" style="font-size:10.5px">' + ch.desc + '</div>' +
+        '<div style="font-size:12px">' + '★'.repeat(s) + '☆'.repeat(3 - s) + '</div>';
+      card.onclick = function(){ hide('careerPanel'); launchMode('career', ch); };
+      grid.appendChild(card);
+    });
+  }
+
+  on('openCareer', 'click', function(){ renderCareerGrid(); show('careerPanel'); });
+  on('closeCareer', 'click', function(){ hide('careerPanel'); });
+  on('careerSearch', 'input', renderCareerGrid);
+  document.querySelectorAll('#careerTabs .tab-btn').forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll('#careerTabs .tab-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      activeCareerCat = b.dataset.cat;
+      renderCareerGrid();
+    };
+  });
+
+  var stadiumFlow = false;
+  function updateStadiumChip(){ if($('stadiumChipName')) $('stadiumChipName').textContent = curStadium().name; }
+  function renderStadiumGrid(){
+    var grid = $('stadiumGrid'); grid.innerHTML = '';
+    STADIUMS.forEach(function(s){
+      var b = document.createElement('button'); b.className = 'ch-card';
+      if(s.id === stadiumId) b.style.borderColor = '#a3ff12';
+      b.innerHTML = '<div style="height:50px;border-radius:9px;background:linear-gradient(160deg,#' + hex6(s.stand) + ' 0%,#' + hex6(s.stand) + ' 38%,' + s.g1 + ' 38%,' + s.g2 + ' 100%);display:grid;place-items:center;font-size:24px">' + s.icon + '</div>' +
+        '<div style="font-size:12.5px;font-weight:900">' + s.name + (s.id === stadiumId ? ' ✓' : '') + '</div><div class="muted" style="font-size:10.5px">' + s.desc + '</div>';
+      b.onclick = function(){ selectStadium(s.id); };
+      grid.appendChild(b);
+    });
+  }
+  function selectStadium(id){
+    stadiumId = id; safeSet('fc27_stadium', id);
+    var s = curStadium(); weatherMode = s.weather;
+    for(var i=0;i<weathers.length;i++) if(weathers[i][0] === weatherMode){ $('cycleWeatherBtn').textContent = weathers[i][1]; $('weatherSelect').value = weatherMode; }
+    applyEnvironmentSettings(); applyStadium(); updateStadiumChip(); refreshClubUI(); renderStadiumGrid();
+  }
+  function openStadiumPicker(flow){
+    stadiumFlow = flow; renderStadiumGrid();
+    $('stadiumContinue').style.display = flow ? 'inline-block' : 'none';
+    show('stadiumPanel');
+  }
+  on('openStadiumBtn', 'click', function(){ openStadiumPicker(false); });
+  on('closeStadium', 'click', function(){ hide('stadiumPanel'); });
+  on('stadiumContinue', 'click', function(){ hide('stadiumPanel'); show('difficultyPanel'); });
+  updateStadiumChip();
+
+  function applyStadium(){
+    if(!scene || typeof THREE === 'undefined') return;
+    var s = curStadium(), m = stadiumMats;
+    if(m.stand) m.stand.color.setHex(s.stand);
+    if(m.outer) m.outer.color.setHex(s.outer);
+    if(m.pitch){ if(m.pitch.map) m.pitch.map.dispose(); m.pitch.map = createGrassTex(); m.pitch.needsUpdate = true; }
+    if(hemiLight){ hemiLight.color.setHex(s.hemi); hemiLight.groundColor.setHex(s.ground); }
+    if(m.crowd){
+      var c = m.crowd.attributes.color, p = m.crowd.attributes.position;
+      for(var i=0;i<c.count;i++){
+        var cl = s.pal[Math.floor(Math.random()*s.pal.length)], b = 0.55 + p.getY(i)/10*0.45;
+        c.setXYZ(i, cl[0]*b, cl[1]*b, cl[2]*b);
+      }
+      c.needsUpdate = true;
+    }
+    if(m.board){
+      var ac = document.createElement('canvas'); ac.width = 1024; ac.height = 64;
+      var a = ac.getContext('2d');
+      for(var k=0;k<8;k++){
+        a.fillStyle = s.bcols[k]; a.fillRect(k*128,0,128,64);
+        a.fillStyle = '#fff'; a.font = 'bold 20px Arial'; a.textAlign = 'center'; a.fillText(s.brands[k], k*128+64, 40);
+      }
+      if(m.board.map) m.board.map.dispose();
+      m.board.map = new THREE.CanvasTexture(ac); m.board.needsUpdate = true;
+    }
+    if(m.decor) scene.remove(m.decor);
+    var g = new THREE.Group(); m.decor = g;
+    function basic(col){ var mt = new THREE.MeshBasicMaterial({ color: col }); mt.fog = false; return mt; }
+    if(s.id === 'neon'){
+      [-1,1].forEach(function(k){
+        var a1 = new THREE.Mesh(new THREE.BoxGeometry(112,0.5,0.5), basic(k>0 ? 0x22d3ee : 0xf0abfc)); a1.position.set(0,12.2,k*32.8); g.add(a1);
+        var a2 = new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,94), basic(k>0 ? 0xf0abfc : 0x22d3ee)); a2.position.set(k*49.8,12.2,0); g.add(a2);
+      });
+    } else if(s.id === 'harbour'){
+      var sea = new THREE.Mesh(new THREE.PlaneGeometry(500,140), basic(0x1f6f8b)); sea.rotation.x = -Math.PI/2; sea.position.set(0,-0.3,-135); g.add(sea);
+      var sun = new THREE.Mesh(new THREE.CircleGeometry(14,32), basic(0xff9e5e)); sun.position.set(-40,26,-190); g.add(sun);
+    } else if(s.id === 'alpine'){
+      for(var q=0;q<9;q++){
+        var h = 34 + (q*7)%22, mt = new THREE.Mesh(new THREE.ConeGeometry(24+(q%3)*6,h,6), basic(0x7d92a6));
+        mt.position.set(-130 + q*32, h/2 - 1, -130 - (q%2)*14); g.add(mt);
+        var cap = new THREE.Mesh(new THREE.ConeGeometry(9+(q%3)*2,h*0.32,6), basic(0xf4f8fb));
+        cap.position.set(mt.position.x, h*0.84 - 1, mt.position.z); g.add(cap);
+      }
+    }
+    scene.add(g);
+  }
+
+  /* 7. SAFE WEB AUDIO */
+  var audioCtx = null, masterGain = null;
+  function initAudio(){
+    if(audioCtx) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      masterGain.connect(audioCtx.destination);
+    } catch(e){}
+  }
+  function playWhistle(){
+    if(!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.setValueAtTime(2850, now);
+      g.gain.setValueAtTime(0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      o.connect(g); g.connect(masterGain);
+      o.start(now); o.stop(now + 0.26);
+    } catch(e){}
+  }
+  function playKick(){
+    if(!audioCtx) return;
+    try {
+      var now = audioCtx.currentTime;
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(150, now);
+      o.frequency.exponentialRampToValueAtTime(42, now + 0.13);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      o.connect(g); g.connect(masterGain);
+      o.start(now); o.stop(now + 0.15);
+    } catch(e){}
+  }
+
+  /* 8. UNIVERSAL 3D STADIUM (WITH TEXTURED BALL, CROWD, LED BOARDS, FLOODLIGHTS & ARTICULATED LIMBS) + 2D FALLBACK */
+  var useFallback2D = false;
+  var renderer = null, scene = null, camera = null, ball = null, sunLight = null, hemiLight = null;
+  var weatherPoints = null;
+  var allFigures = [], teamHome = [], teamAway = [], referee = null, coaches = [];
+  var activeRingMesh = null, penaltyAimMesh = null;
+  var careerProps = [];
+
+  function createGrassTex(){
+    var s = curStadium();
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext('2d');
+    for(var i=0;i<14;i++){
+      ctx.fillStyle = i % 2 === 0 ? s.g1 : s.g2;
+      ctx.fillRect(i * (512/14), 0, (512/14)+1, 512);
+    }
+    for(var n=0;n<4000;n++){
+      ctx.fillStyle = n%2 ? 'rgba(255,255,255,.03)' : 'rgba(0,30,10,.045)';
+      ctx.fillRect(Math.random()*512, Math.random()*512, 2, 5);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createSoccerBallTex(){
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    var x = c.getContext('2d');
+    x.fillStyle = '#f8fafc'; x.fillRect(0, 0, 256, 128);
+    x.fillStyle = '#141b25';
+    for(var i=0;i<14;i++){
+      var cx = (i%7)*38 + (i<7 ? 10 : 29), cy = i<7 ? 34 : 92;
+      x.beginPath();
+      for(var k=0;k<5;k++){
+        var a = k*1.2566 - 1.5708;
+        x.lineTo(cx + Math.cos(a)*13, cy + Math.sin(a)*13);
+      }
+      x.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function build3DStadium(){
+    if(typeof THREE === 'undefined'){
+      useFallback2D = true;
+      return;
+    }
+    try {
+      var canvas = $('scene');
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'default' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x06101a);
+
+      camera = new THREE.PerspectiveCamera(45, 1, 0.5, 300);
+      camera.position.set(0, 32, 46);
+
+      hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e462a, 1.8);
+      scene.add(hemiLight);
+
+      sunLight = new THREE.DirectionalLight(0xfff1da, 2.0);
+      sunLight.position.set(-22, 44, 18);
+      scene.add(sunLight);
+
+      var outer = new THREE.Mesh(
+        new THREE.PlaneGeometry(126, 86),
+        (stadiumMats.outer = new THREE.MeshLambertMaterial({ color: 0x104929 }))
+      );
+      outer.rotation.x = -Math.PI / 2;
+      outer.position.y = -0.02;
+      scene.add(outer);
+
+      var pitch = new THREE.Mesh(
+        new THREE.PlaneGeometry(96, 62),
+        (stadiumMats.pitch = new THREE.MeshLambertMaterial({ map: createGrassTex() }))
+      );
+      pitch.rotation.x = -Math.PI / 2;
+      scene.add(pitch);
+
+      var lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      function addLine(x, z, w, h){
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lineMat);
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.03, z);
+        scene.add(m);
+      }
+      addLine(0, 0, 0.18, 58);
+      addLine(0, -29, 94, 0.18);
+      addLine(0, 29, 94, 0.18);
+      addLine(-47, 0, 0.18, 58);
+      addLine(47, 0, 0.18, 58);
+
+      var cc = new THREE.Mesh(new THREE.RingGeometry(8.4, 8.62, 48), lineMat);
+      cc.rotation.x = -Math.PI / 2;
+      cc.position.y = 0.032;
+      scene.add(cc);
+
+      [-1, 1].forEach(function(side){
+        addLine(side * 33.5, 0, 0.18, 31);
+        addLine(side * 40.25, -15.5, 13.5, 0.18);
+        addLine(side * 40.25, 15.5, 13.5, 0.18);
+        buildGoal(side * 47);
+      });
+
+      /* Stands, Crowd & Perimeter LED Advertising Boards */
+      var standMat = stadiumMats.stand = new THREE.MeshLambertMaterial({ color: 0x1a2836 });
+      [-1, 1].forEach(function(side){
+        var s1 = new THREE.Mesh(new THREE.BoxGeometry(112, 12, 16), standMat);
+        s1.position.set(0, 5.5, side * 41);
+        scene.add(s1);
+        var s2 = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 98), standMat);
+        s2.position.set(side * 58, 5.5, 0);
+        scene.add(s2);
+      });
+
+      var crowdN = 2800, cPos = new Float32Array(crowdN * 3), cCol = new Float32Array(crowdN * 3);
+      var s0 = curStadium();
+      for(var ci=0; ci<crowdN; ci++){
+        var sd = ci % 4, y = 1 + Math.random()*10, x, z;
+        if(sd < 2){ x = (Math.random()-0.5)*108; z = (sd?1:-1)*32.6; }
+        else { z = (Math.random()-0.5)*92; x = (sd===2?1:-1)*49.6; }
+        cPos[ci*3] = x; cPos[ci*3+1] = y; cPos[ci*3+2] = z;
+        var pal = s0.pal[Math.floor(Math.random()*s0.pal.length)], br = 0.55 + y/10*0.45;
+        cCol[ci*3] = pal[0]*br; cCol[ci*3+1] = pal[1]*br; cCol[ci*3+2] = pal[2]*br;
+      }
+      var crowdGeo = new THREE.BufferGeometry();
+      crowdGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+      crowdGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+      stadiumMats.crowd = crowdGeo;
+      scene.add(new THREE.Points(crowdGeo, new THREE.PointsMaterial({ size: 1.05, vertexColors: true })));
+
+      stadiumMats.board = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      [-1, 1].forEach(function(k){
+        var ad = new THREE.Mesh(new THREE.BoxGeometry(92, 1, 0.25), stadiumMats.board);
+        ad.position.set(0, 0.5, k * 31.4);
+        scene.add(ad);
+      });
+
+      /* 4 Corner Floodlight Towers */
+      [[-68,-48],[68,-48],[-68,48],[68,48]].forEach(function(pt){
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 34, 8), new THREE.MeshLambertMaterial({ color: 0x3a4654 }));
+        pole.position.set(pt[0], 17, pt[1]);
+        var headMat = new THREE.MeshBasicMaterial({ color: 0xfff7d6 }); headMat.fog = false;
+        var head = new THREE.Mesh(new THREE.BoxGeometry(8, 3.4, 0.6), headMat);
+        head.position.set(pt[0], 35, pt[1]);
+        head.lookAt(0, 10, 0);
+        scene.add(pole, head);
+      });
+
+      var wGeo = new THREE.BufferGeometry();
+      var wPos = new Float32Array(900 * 3);
+      for(var i=0;i<900;i++){
+        wPos[i*3] = (Math.random() - 0.5) * 100;
+        wPos[i*3+1] = Math.random() * 28;
+        wPos[i*3+2] = (Math.random() - 0.5) * 68;
+      }
+      wGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3));
+      weatherPoints = new THREE.Points(wGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.25, transparent: true, opacity: 0.75 }));
+      weatherPoints.visible = false;
+      scene.add(weatherPoints);
+
+      activeRingMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.85, 1.12, 24),
+        new THREE.MeshBasicMaterial({ color: 0xa3ff12, side: THREE.DoubleSide })
+      );
+      activeRingMesh.rotation.x = -Math.PI / 2;
+      activeRingMesh.position.y = 0.05;
+      scene.add(activeRingMesh);
+
+      penaltyAimMesh = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.52, 20),
+        new THREE.MeshBasicMaterial({ color: 0xff4d4d, side: THREE.DoubleSide })
+      );
+      penaltyAimMesh.rotation.y = Math.PI / 2;
+      penaltyAimMesh.visible = false;
+      scene.add(penaltyAimMesh);
+
+      ball = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 24, 18),
+        new THREE.MeshLambertMaterial({ map: createSoccerBallTex() })
+      );
+      ball.userData = { v: new THREE.Vector3() };
+      scene.add(ball);
+
+      applyEnvironmentSettings();
+    } catch(err){
+      useFallback2D = true;
+    }
+  }
+
+  function buildGoal(x){
+    var postMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    var gw = 4.1, gh = 2.85, depth = 2.0, dir = x < 0 ? -1 : 1;
+    [-gw, gw].forEach(function(z){
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, gh, 8), postMat);
+      post.position.set(x, gh / 2, z);
+      scene.add(post);
+    });
+    var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, gw * 2, 8), postMat);
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(x, gh, 0);
+    scene.add(bar);
+
+    var net = new THREE.Mesh(
+      new THREE.PlaneGeometry(gw * 2, gh, 10, 6),
+      new THREE.MeshBasicMaterial({ color: 0xe2e8f0, wireframe: true, transparent: true, opacity: 0.5 })
+    );
+    net.position.set(x + dir * depth, gh / 2, 0);
+    net.rotation.y = Math.PI / 2;
+    scene.add(net);
+  }
+
+  function applyEnvironmentSettings(){
+    if(!scene) return;
+    if(weatherMode === 'sunset_clear'){
+      scene.background = new THREE.Color(0x2d1822);
+      if(sunLight) sunLight.color.setHex(0xff9e5e);
+      if(weatherPoints) weatherPoints.visible = false;
+    } else if(weatherMode === 'night_rain'){
+      scene.background = new THREE.Color(0x050d14);
+      if(sunLight) sunLight.color.setHex(0xcbe4ff);
+      if(weatherPoints){ weatherPoints.visible = true; weatherPoints.material.color.setHex(0x93c5fd); }
+    } else if(weatherMode === 'day_snow'){
+      scene.background = new THREE.Color(0x1e2d3b);
+      if(sunLight) sunLight.color.setHex(0xffffff);
+      if(weatherPoints){ weatherPoints.visible = true; weatherPoints.material.color.setHex(0xffffff); }
+    } else {
+      scene.background = new THREE.Color(0x06101a);
+      if(sunLight) sunLight.color.setHex(0xfff1da);
+      if(weatherPoints) weatherPoints.visible = false;
+    }
+  }
+
+  /* Articulated 3D Player Mesh with Animated Legs, Boots, Arms & Hair */
+  function createPlayerMesh(opts){
+    var meta = {
+      number: opts.number || 10,
+      name: opts.name || 'Player',
+      role: opts.role || 'mid',
+      team: opts.team || 0,
+      homeX: opts.x,
+      homeZ: opts.z,
+      vx: 0, vz: 0,
+      stridePhase: 0,
+      facing: opts.team === 0 ? Math.PI / 2 : -Math.PI / 2,
+      stamina: opts.stamina != null ? opts.stamina : 100,
+      injured: false,
+      yellows: 0,
+      ovr: opts.ovr || 84,
+      diveTimer: 0,
+      diveDir: 0,
+      diveY: 0,
+      injuryBadge: null
+    };
+    if(useFallback2D){
+      return {
+        position: { x: opts.x, y: 0, z: opts.z },
+        rotation: { y: 0, z: 0 },
+        visible: true,
+        userData: meta
+      };
+    }
+    var g = new THREE.Group();
+    var shirtMat = new THREE.MeshLambertMaterial({ color: opts.shirtColor });
+    var shortsMat = new THREE.MeshLambertMaterial({ color: opts.shortsColor || 0x111827 });
+    var skinMat = new THREE.MeshLambertMaterial({ color: 0xd89b72 });
+    var bootMat = new THREE.MeshLambertMaterial({ color: 0x0b0f14 });
+
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.85, 12), shirtMat);
+    body.position.y = 1.42;
+    g.add(body);
+
+    var shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.36, 0.36, 12), shortsMat);
+    shorts.position.y = 0.9;
+    g.add(shorts);
+
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), skinMat);
+    head.position.y = 2.08;
+    g.add(head);
+
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.255, 14, 8, 0, 6.283, 0, 1.571), new THREE.MeshLambertMaterial({ color: 0x2a1a0e }));
+    hair.position.y = 2.1;
+    g.add(hair);
+
+    function makeLimb(x, y, len, r, mat, hasBoot){
+      var p = new THREE.Group();
+      p.position.set(x, y, 0);
+      var cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, len, 8), mat);
+      cyl.position.y = -len / 2;
+      p.add(cyl);
+      if(hasBoot){
+        var boot = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.32), bootMat);
+        boot.position.set(0, -len - 0.02, 0.06);
+        p.add(boot);
+      }
+      g.add(p);
+      return p;
+    }
+    g.ll = makeLimb(-0.15, 0.75, 0.74, 0.1, shirtMat, true);
+    g.lr = makeLimb( 0.15, 0.75, 0.74, 0.1, shirtMat, true);
+    g.al = makeLimb(-0.42, 1.80, 0.62, 0.07, skinMat, false);
+    g.ar = makeLimb( 0.42, 1.80, 0.62, 0.07, skinMat, false);
+
+    var injBadge = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.36, 16),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+    );
+    injBadge.rotation.x = -Math.PI / 2;
+    injBadge.position.y = 2.52;
+    injBadge.visible = false;
+    g.add(injBadge);
+    meta.injuryBadge = injBadge;
+
+    g.position.set(opts.x, 0, opts.z);
+    g.userData = meta;
+    g.rotation.y = meta.facing;
+    scene.add(g);
+    return g;
+  }
+
+  /* 9. SQUAD ROSTER, INJURIES & SUBSTITUTIONS */
+  var STARTING_NAMES = [
+    { num:1,  name:'Ederson',    role:'gk',  ovr:88 },
+    { num:2,  name:'Walker',     role:'def', ovr:84 },
+    { num:3,  name:'Dias',       role:'def', ovr:88 },
+    { num:5,  name:'Stones',     role:'def', ovr:85 },
+    { num:24, name:'Gvardiol',   role:'def', ovr:84 },
+    { num:16, name:'Rodri',      role:'mid', ovr:91 },
+    { num:17, name:'De Bruyne',  role:'mid', ovr:90 },
+    { num:20, name:'Bernardo',   role:'mid', ovr:88 },
+    { num:47, name:'Foden',      role:'fwd', ovr:88 },
+    { num:9,  name:'Haaland',    role:'fwd', ovr:91 },
+    { num:11, name:'Doku',       role:'fwd', ovr:83 },
+    { num:8,  name:'Kovacic',    role:'mid', ovr:83 }
+  ];
+
+  var BENCH_POOL = [
+    { num:18, name:'Ortega',     role:'gk',  ovr:82 },
+    { num:6,  name:'Ake',        role:'def', ovr:84 },
+    { num:25, name:'Akanji',     role:'def', ovr:84 },
+    { num:27, name:'Nunes',      role:'mid', ovr:81 },
+    { num:10, name:'Grealish',   role:'fwd', ovr:84 },
+    { num:26, name:'Savinho',    role:'fwd', ovr:83 },
+    { num:19, name:'Alvarez',    role:'fwd', ovr:85 }
+  ];
+
+  var benchSquad = [];
+  var subsRemaining = 5;
+  var selectedPitchIndex = -1;
+
+  var AI_DIFF = {
+    easy:    { badge:'EASY', aiSpeed:4.6, aiShot:18, gkSpeed:3.6, penRead:0.32 },
+    hard:    { badge:'HARD', aiSpeed:6.2, aiShot:22.5, gkSpeed:5.2, penRead:0.62 },
+    extreme: { badge:'ULT',  aiSpeed:7.5, aiShot:26, gkSpeed:6.6, penRead:0.84 }
+  };
+  var selectedDiff = 'hard';
+  var pendingMode = 'exhibition';
+  var gameMode = 'exhibition';
+  var activeChallenge = null;
+  var matchRunning = false, matchPausedGoal = false, userPaused = false;
+  var scoreA = 0, scoreB = 0, realElapsed = 0, currentHalf = 1;
+  var userPlayer = null, ballOwner = null, lastTouchTeam = 0;
+  var shootCooldown = 0, passCooldown = 0, isChargingShot = false, shootCharge = 0;
+  var controlsVisible = true;
+  var penState = null;
+
+  var careerProgressCount = 0;
+  var careerGates = [];
+  var careerTargets = [];
+  var careerPassZones = [];
+  var careerShotTimer = 0;
+
+  function showToast(t, sub, dur){
+    $('toast').textContent = t || '';
+    if(sub){ $('subToast').textContent = sub; $('subToast').style.display = 'block'; }
+    else { $('subToast').style.display = 'none'; }
+    if(dur > 0){
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function(){ $('toast').textContent = ''; $('subToast').style.display = 'none'; }, dur * 1000);
+    }
+  }
+
+  function clearEntities(){
+    if(!useFallback2D && scene){
+      allFigures.forEach(function(f){ scene.remove(f); });
+      careerProps.forEach(function(m){ scene.remove(m); });
+    }
+    allFigures = []; teamHome = []; teamAway = []; referee = null; coaches = [];
+    careerProps = []; careerGates = []; careerTargets = []; careerPassZones = [];
+    if(penaltyAimMesh) penaltyAimMesh.visible = false;
+  }
+
+  function getFormationSlots(){
+    if(activeFormation === '4-4-2'){
+      return [
+        {role:'gk',x:-45,z:0},{role:'def',x:-34,z:19},{role:'def',x:-36,z:6.5},{role:'def',x:-36,z:-6.5},{role:'def',x:-34,z:-19},
+        {role:'mid',x:-20,z:20},{role:'mid',x:-21,z:7},{role:'mid',x:-21,z:-7},{role:'mid',x:-20,z:-20},
+        {role:'fwd',x:-7,z:6},{role:'fwd',x:-7,z:-6},{role:'mid',x:-14,z:0}
+      ];
+    }
+    if(activeFormation === '3-5-2'){
+      return [
+        {role:'gk',x:-45,z:0},{role:'def',x:-35,z:14},{role:'def',x:-36,z:0},{role:'def',x:-35,z:-14},
+        {role:'mid',x:-18,z:23},{role:'mid',x:-23,z:8},{role:'mid',x:-23,z:-8},{role:'mid',x:-18,z:-23},
+        {role:'mid',x:-13,z:0},{role:'fwd',x:-6.5,z:5.5},{role:'fwd',x:-6.5,z:-5.5},{role:'mid',x:-27,z:0}
+      ];
+    }
+    return [
+      {role:'gk',x:-45,z:0},{role:'def',x:-33,z:19},{role:'def',x:-35.5,z:6.5},{role:'def',x:-35.5,z:-6.5},{role:'def',x:-33,z:-19},
+      {role:'mid',x:-23,z:0},{role:'mid',x:-17,z:11},{role:'mid',x:-17,z:-11},
+      {role:'fwd',x:-10,z:20},{role:'fwd',x:-6.5,z:0},{role:'fwd',x:-10,z:-20},{role:'mid',x:-13,z:4}
+    ];
+  }
+
+  function spawnTeams(){
+    clearEntities();
+    var slots = getFormationSlots();
+    var activeRoster = STARTING_NAMES.map(function(p){ return Object.assign({}, p); });
+    if(customClub && customClub.captain){
+      activeRoster[9].name = customClub.captain;
+    }
+    signedPlayers.forEach(function(sp){
+      var repIdx = activeRoster.findIndex(function(r){ return r.role === sp.role && r.ovr < sp.ovr; });
+      if(repIdx !== -1) activeRoster[repIdx] = { num: sp.num, name: sp.name, role: sp.role, ovr: sp.ovr };
+    });
+
+    var kits = resolveMatchKits();
+
+    slots.forEach(function(s, idx){
+      var info = activeRoster[idx] || { num: idx+1, name:'Player '+(idx+1), role:s.role, ovr:83 };
+      var isGK = s.role === 'gk';
+      var p = createPlayerMesh({
+        x: s.x, z: s.z, shirtColor: isGK ? 0x10b981 : kits.home.shirt,
+        shortsColor: kits.home.shorts,
+        role: s.role, team: 0, number: info.num, name: info.name, ovr: info.ovr, stamina: 100
+      });
+      teamHome.push(p); allFigures.push(p);
+    });
+    slots.forEach(function(s, idx){
+      var isGK = s.role === 'gk';
+      var p = createPlayerMesh({
+        x: -s.x, z: -s.z, shirtColor: isGK ? 0xf59e0b : kits.away.shirt,
+        shortsColor: kits.away.shorts,
+        role: s.role, team: 1, number: idx+1, name: 'Rival '+(idx+1), ovr: 84, stamina: 100
+      });
+      teamAway.push(p); allFigures.push(p);
+    });
+    referee = createPlayerMesh({ x: 0, z: -9, shirtColor: 0xfacc15, role: 'referee', team: 2, number: 0, name: 'Referee' });
+    var coachH = createPlayerMesh({ x: -12, z: 30.2, shirtColor: 0x0f172a, role: 'coach', team: 0, number: 0, name: 'Home Coach' });
+    var coachA = createPlayerMesh({ x: 12, z: 30.2, shirtColor: 0x334155, role: 'coach', team: 1, number: 0, name: 'Away Coach' });
+    coaches.push(coachH, coachA);
+    allFigures.push(referee, coachH, coachA);
+
+    benchSquad = BENCH_POOL.map(function(b){
+      return { num: b.num, name: b.name, role: b.role, ovr: b.ovr, stamina: 100, injured: false };
+    });
+    subsRemaining = 5;
+    selectedPitchIndex = -1;
+    updateInjuryHudBanner();
+    setActivePlayer(teamHome[9]);
+  }
+
+  function injurePlayer(p, reason){
+    if(!p || p.userData.team !== 0 || p.userData.role === 'gk' || p.userData.injured) return;
+    p.userData.injured = true;
+    p.userData.stamina = Math.min(p.userData.stamina, 24);
+    if(p.userData.injuryBadge) p.userData.injuryBadge.visible = true;
+    playWhistle();
+    showToast('🩹 PLAYER INJURED!', '#' + p.userData.number + ' ' + p.userData.name + ' (' + reason + ') — Pause to Sub!', 2.8);
+    updateInjuryHudBanner();
+  }
+
+  function updateInjuryHudBanner(){
+    var hurtList = teamHome.filter(function(p){ return p.userData.injured; });
+    var pill = $('injuryAlertPill');
+    if(!pill) return;
+    if(hurtList.length > 0 && gameMode === 'exhibition'){
+      pill.style.display = 'flex';
+      pill.textContent = '🩹 ' + hurtList.length + ' HURT (#' + hurtList[0].userData.number + ' ' + hurtList[0].userData.name + ') · Tap to Sub';
+    } else {
+      pill.style.display = 'none';
+    }
+  }
+
+  function openSubstitutionsModal(){
+    userPaused = true;
+    hide('pausePanel');
+    selectedPitchIndex = -1;
+    for(var i=0; i<teamHome.length; i++){
+      if(teamHome[i].userData.injured){ selectedPitchIndex = i; break; }
+    }
+    if(selectedPitchIndex === -1){
+      var lowest = 101;
+      for(var j=0; j<teamHome.length; j++){
+        if(teamHome[j].userData.stamina < lowest){ lowest = teamHome[j].userData.stamina; selectedPitchIndex = j; }
+      }
+    }
+    $('subsFeedback').textContent = selectedPitchIndex >= 0
+      ? 'Selected #' + teamHome[selectedPitchIndex].userData.number + ' ' + teamHome[selectedPitchIndex].userData.name + ' to come off.'
+      : '';
+    renderSubstitutionsUI();
+    show('subsPanel');
+  }
+
+  function renderSubstitutionsUI(){
+    $('subsRemainingText').textContent = 'Subs Left: ' + subsRemaining + ' / 5';
+    $('pauseSubsBadge').textContent = '(' + subsRemaining + ' Left)';
+    var pitchBox = $('pitchRosterList');
+    var benchBox = $('benchRosterList');
+    pitchBox.innerHTML = '';
+    benchBox.innerHTML = '';
+
+    teamHome.forEach(function(p, idx){
+      var ud = p.userData;
+      var st = Math.round(ud.stamina);
+      var statusCls = ud.injured ? 'status-hurt' : (st < 40 ? 'status-tired' : 'status-fit');
+      var statusTxt = ud.injured ? '🩹 HURT' : (st < 40 ? 'TIRED ' + st + '%' : 'FIT ' + st + '%');
+      var row = document.createElement('button');
+      row.className = 'player-row' + (selectedPitchIndex === idx ? ' selected' : '') + (ud.injured ? ' injured' : '');
+      row.innerHTML =
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span class="pos-tag">' + ud.role.toUpperCase() + '</span>' +
+          '<div><b>#' + ud.number + ' ' + ud.name + '</b>' +
+            '<div class="mini-stam"><i style="width:' + st + '%;background:' + (ud.injured ? '#ef4444' : st < 40 ? '#fbbf24' : '#4ade80') + '"></i></div>' +
+          '</div>' +
+        '</div>' +
+        '<span class="status-pill ' + statusCls + '">' + statusTxt + '</span>';
+      row.onclick = function(){
+        selectedPitchIndex = idx;
+        $('subsFeedback').textContent = 'Selected #' + ud.number + ' ' + ud.name + ' — now tap a bench player →';
+        renderSubstitutionsUI();
+      };
+      pitchBox.appendChild(row);
+    });
+
+    if(benchSquad.length === 0){
+      benchBox.innerHTML = '<div class="muted" style="padding:12px;text-align:center">No bench players left.</div>';
+    } else {
+      benchSquad.forEach(function(b, bIdx){
+        var row = document.createElement('button');
+        row.className = 'player-row';
+        row.innerHTML =
+          '<div style="display:flex;align-items:center;gap:6px">' +
+            '<span class="pos-tag">' + b.role.toUpperCase() + '</span>' +
+            '<div><b>#' + b.num + ' ' + b.name + '</b><div class="muted" style="font-size:10px">OVR ' + b.ovr + '</div></div>' +
+          '</div>' +
+          '<span class="status-pill status-fit">SUB IN · 100%</span>';
+        row.onclick = function(){
+          if(subsRemaining <= 0){ $('subsFeedback').textContent = 'No substitutions remaining (0/5)!'; return; }
+          if(selectedPitchIndex < 0 || !teamHome[selectedPitchIndex]){ $('subsFeedback').textContent = 'First tap an on-pitch player on the left!'; return; }
+          var outPlayer = teamHome[selectedPitchIndex];
+          var oldNum = outPlayer.userData.number, oldName = outPlayer.userData.name;
+          outPlayer.userData.number = b.num;
+          outPlayer.userData.name = b.name;
+          outPlayer.userData.ovr = b.ovr;
+          outPlayer.userData.stamina = 100;
+          outPlayer.userData.injured = false;
+          if(outPlayer.userData.injuryBadge) outPlayer.userData.injuryBadge.visible = false;
+
+          benchSquad.splice(bIdx, 1);
+          subsRemaining--;
+          updateInjuryHudBanner();
+          $('subsFeedback').textContent = '✅ SUBBED: #' + b.num + ' ' + b.name + ' IN for #' + oldNum + ' ' + oldName + '!';
+          playWhistle();
+          renderSubstitutionsUI();
+        };
+        benchBox.appendChild(row);
+      });
+    }
+  }
+
+  on('pauseSubsBtn', 'click', openSubstitutionsModal);
+  on('injuryAlertPill', 'click', openSubstitutionsModal);
+  on('closeSubsToPause', 'click', function(){ hide('subsPanel'); show('pausePanel'); });
+  on('confirmSubResumeBtn', 'click', function(){
+    hide('subsPanel');
+    userPaused = false;
+    lastTime = performance.now();
+    showToast('SUBSTITUTION MADE', subsRemaining + ' subs remaining', 1.6);
+  });
+
+  function setActivePlayer(p){
+    userPlayer = p;
+    if(activeRingMesh && p){
+      activeRingMesh.visible = true;
+      activeRingMesh.position.set(p.position.x, 0.05, p.position.z);
+    }
+  }
+
+  function resetKickoff(team){
+    ballOwner = null;
+    if(useFallback2D){
+      ball = { position:{x:0,y:0.42,z:0}, userData:{ v:{x:0,y:0,z:0} } };
+    } else {
+      ball.position.set(0, 0.42, 0);
+      ball.userData.v.set(0, 0, 0);
+    }
+    teamHome.forEach(function(p){ p.position.x = p.userData.homeX; p.position.z = p.userData.homeZ; });
+    teamAway.forEach(function(p){ p.position.x = p.userData.homeX; p.position.z = p.userData.homeZ; });
+    if(team === 0){
+      teamHome[9].position.x = -0.9; teamHome[9].position.z = 0;
+      ballOwner = teamHome[9];
+      setActivePlayer(teamHome[9]);
+    } else {
+      teamAway[9].position.x = 0.9; teamAway[9].position.z = 0;
+      ballOwner = teamAway[9];
+    }
+  }
+
+  /* SETUP VARIED CAREER TRIAL PROPS */
+  function setupCareerScenario(ch){
+    clearEntities();
+    careerProgressCount = 0;
+    careerShotTimer = 1.3;
+    var kits = resolveMatchKits();
+
+    if(ch.kind === 'gk_save'){
+      var hGK = createPlayerMesh({ x: 46.8, z: 0, shirtColor: 0x10b981, role: 'gk', team: 0, number: 1, name: 'Keeper' });
+      var aST = createPlayerMesh({ x: 33.4, z: 0, shirtColor: kits.away.shirt, role: 'fwd', team: 1, number: 9, name: 'Striker' });
+      teamHome.push(hGK); teamAway.push(aST);
+      allFigures.push(hGK, aST);
+      setActivePlayer(hGK);
+      ball.position.x = 36.8; ball.position.y = 0.42; ball.position.z = 0;
+      ballOwner = aST;
+      $('touchControls').style.display = 'none';
+      $('actionPad').style.display = 'none';
+      $('swipeDiveOverlay').style.display = 'block';
+      return;
+    }
+
+    var gk = createPlayerMesh({ x: 45.2, z: 0, shirtColor: 0xf59e0b, role: 'gk', team: 1, number: 1, name: 'Rival GK' });
+    teamAway.push(gk); allFigures.push(gk);
+
+    var startX = ch.kind === 'slalom' ? -12 : ch.kind === 'passing' ? -6 : ch.kind === 'freekick' ? 23 : 16;
+    var st = createPlayerMesh({ x: startX, z: 0, shirtColor: kits.home.shirt, shortsColor: kits.home.shorts, role: 'fwd', team: 0, number: 10, name: 'Star' });
+    teamHome.push(st); allFigures.push(st);
+    setActivePlayer(st);
+    ball.position.x = startX + 1.0; ball.position.y = 0.42; ball.position.z = 0;
+    ballOwner = st;
+
+    for(var d=0; d<ch.defenders; d++){
+      var df = createPlayerMesh({
+        x: 12 + d * 7, z: (d % 2 === 0 ? 4.2 : -4.2),
+        shirtColor: kits.away.shirt, role: 'def', team: 1, number: d+2, name: 'Defender'
+      });
+      teamAway.push(df); allFigures.push(df);
+    }
+
+    if(ch.kind === 'slalom'){
+      for(var g=0; g<ch.targetCount; g++){
+        var gx = -2 + g * 8.5;
+        var gz = (g % 2 === 0 ? -6.5 : 6.5);
+        var gateObj = { x: gx, z: gz, passed: false, mesh: null };
+        if(!useFallback2D && scene){
+          var grp = new THREE.Group();
+          var postMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+          var p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.4, 8), postMat);
+          p1.position.set(0, 1.2, -2.2);
+          var p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.4, 8), postMat);
+          p2.position.set(0, 1.2, 2.2);
+          var strip = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 4.4), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent:true, opacity:0.45, side:THREE.DoubleSide }));
+          strip.rotation.x = -Math.PI/2; strip.position.y = 0.06;
+          grp.add(p1, p2, strip);
+          grp.position.set(gx, 0, gz);
+          scene.add(grp);
+          careerProps.push(grp);
+          gateObj.mesh = grp;
+        }
+        careerGates.push(gateObj);
+      }
+    }
+
+    if(ch.kind === 'target_ring'){
+      var spots = [
+        { y: 2.15, z: -3.1 },
+        { y: 2.15, z:  3.1 },
+        { y: 2.45, z:  0.0 }
+      ];
+      for(var t=0; t<ch.targetCount; t++){
+        var sp = spots[t % spots.length];
+        var tObj = { x: 46.8, y: sp.y, z: sp.z, hit: false, mesh: null };
+        if(!useFallback2D && scene){
+          var ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.45, 0.72, 24),
+            new THREE.MeshBasicMaterial({ color: 0xff3b3b, side: THREE.DoubleSide })
+          );
+          ring.rotation.y = Math.PI / 2;
+          ring.position.set(46.85, sp.y, sp.z);
+          scene.add(ring);
+          careerProps.push(ring);
+          tObj.mesh = ring;
+        }
+        careerTargets.push(tObj);
+      }
+    }
+
+    if(ch.kind === 'pass_assist'){
+      for(var pIdx=0; pIdx<ch.targetCount; pIdx++){
+        var zx = 10 + pIdx * 9;
+        var zz = (pIdx % 2 === 0 ? -11 : 11);
+        var mate = createPlayerMesh({ x: zx, z: zz, shirtColor: 0x38bdf8, role: 'mid', team: 0, number: 8+pIdx, name: 'Receiver' });
+        teamHome.push(mate); allFigures.push(mate);
+        var zObj = { x: zx, z: zz, done: false, mesh: null };
+        if(!useFallback2D && scene){
+          var pad = new THREE.Mesh(
+            new THREE.RingGeometry(1.6, 2.3, 28),
+            new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide })
+          );
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(zx, 0.06, zz);
+          scene.add(pad);
+          careerProps.push(pad);
+          zObj.mesh = pad;
+        }
+        careerPassZones.push(zObj);
+      }
+    }
+
+    if(ch.kind === 'freekick' && ch.wallCount > 0){
+      for(var w=0; w<ch.wallCount; w++){
+        var wz = (w - (ch.wallCount - 1) / 2) * 0.95;
+        var wm = createPlayerMesh({ x: 33.5, z: wz, shirtColor: kits.away.shirt, role: 'wall', team: 1, number: 4+w, name: 'Wall' });
+        teamAway.push(wm); allFigures.push(wm);
+      }
+    }
+  }
+
+  function launchMode(mode, chObj){
+    initAudio();
+    gameMode = mode;
+    activeChallenge = chObj;
+    hide('difficultyPanel'); hide('careerPanel'); hide('resultPanel'); hide('pausePanel'); hide('subsPanel');
+    $('home').style.display = 'none';
+    $('match').style.display = 'block';
+
+    if(!renderer && !useFallback2D) build3DStadium();
+    applyStadium();
+    if(useFallback2D && !ball) ball = { position:{x:0,y:0.42,z:0}, userData:{ v:{x:0,y:0,z:0} } };
+    resize();
+
+    scoreA = 0; scoreB = 0; realElapsed = 0; currentHalf = 1;
+    matchPausedGoal = false; userPaused = false;
+    $('penBoard').style.display = 'none';
+    $('swipeDiveOverlay').style.display = 'none';
+    $('injuryAlertPill').style.display = 'none';
+    $('touchControls').style.display = controlsVisible ? 'block' : 'none';
+    $('actionPad').style.display = 'block';
+    $('btnPass').style.display = 'flex';
+    $('btnThrough').style.display = 'flex';
+    $('btnSprint').style.display = 'flex';
+    $('btnSwitch').style.display = 'flex';
+
+    var kits = resolveMatchKits();
+
+    if(mode === 'exhibition'){
+      spawnTeams();
+      resetKickoff(0);
+      showToast('KICK OFF!', homeClub + ' vs ' + awayClub + ' · ' + curStadium().name, 2.4);
+    } else if(mode === 'career'){
+      setupCareerScenario(chObj);
+      showToast(chObj.badge + ': ' + chObj.title, chObj.desc, 2.6);
+    } else if(mode === 'penalties'){
+      clearEntities();
+      var hGK = createPlayerMesh({ x: 46.8, z: 0, shirtColor: 0x10b981, role: 'gk', team: 0, number: 1, name: 'Keeper' });
+      var hTk = createPlayerMesh({ x: 33.4, z: 0, shirtColor: kits.home.shirt, role: 'fwd', team: 0, number: 9, name: 'Taker' });
+      var aGK = createPlayerMesh({ x: 46.8, z: 0, shirtColor: 0xf59e0b, role: 'gk', team: 1, number: 1, name: 'Rival GK' });
+      var aTk = createPlayerMesh({ x: 33.4, z: 0, shirtColor: kits.away.shirt, role: 'fwd', team: 1, number: 9, name: 'Rival' });
+      teamHome.push(hGK, hTk); teamAway.push(aGK, aTk);
+      allFigures.push(hGK, hTk, aGK, aTk);
+      penState = { round:0, phase:'user_aim', homeHist:[], awayHist:[], aimZ:0, aimY:1.3, wait:0, resTimer:0, scored:false };
+      $('penBoard').style.display = 'flex';
+      $('penHomeLabel').textContent = kits.home.code;
+      $('penAwayLabel').textContent = kits.away.code;
+      prepPenaltyTurn('user_aim');
+    }
+
+    playWhistle();
+    matchRunning = true;
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function prepPenaltyTurn(phase){
+    penState.phase = phase;
+    penState.scored = false;
+    ballOwner = null;
+    ball.position.x = 36.8; ball.position.y = 0.42; ball.position.z = 0;
+    if(ball.userData.v.set) ball.userData.v.set(0,0,0); else { ball.userData.v.x=0; ball.userData.v.y=0; ball.userData.v.z=0; }
+
+    var hGK = teamHome[0], hTk = teamHome[1], aGK = teamAway[0], aTk = teamAway[1];
+    hGK.userData.diveTimer = 0; hGK.userData.diveY = 0;
+    aGK.userData.diveTimer = 0; aGK.userData.diveY = 0;
+
+    if(phase === 'user_aim'){
+      hGK.visible = false; aTk.visible = false; aGK.visible = true; hTk.visible = true;
+      aGK.position.x = 46.8; aGK.position.z = 0; aGK.position.y = 0;
+      hTk.position.x = 33.2; hTk.position.z = 0;
+      setActivePlayer(hTk);
+      penState.aimZ = 0; penState.aimY = 1.3;
+      if(penaltyAimMesh){ penaltyAimMesh.visible = true; penaltyAimMesh.position.set(47.6, 1.3, 0); }
+      $('touchControls').style.display = controlsVisible ? 'block' : 'none';
+      $('actionPad').style.display = 'block';
+      $('btnPass').style.display = 'none'; $('btnThrough').style.display = 'none';
+      $('btnSprint').style.display = 'none'; $('btnSwitch').style.display = 'none';
+      $('swipeDiveOverlay').style.display = 'none';
+      showToast('YOUR PENALTY', 'Aim with stick & tap SHOOT', 1.6);
+    } else {
+      aGK.visible = false; hTk.visible = false; hGK.visible = true; aTk.visible = true;
+      hGK.position.x = 46.8; hGK.position.z = 0; hGK.position.y = 0;
+      aTk.position.x = 33.2; aTk.position.z = 0;
+      setActivePlayer(hGK);
+      if(penaltyAimMesh) penaltyAimMesh.visible = false;
+      $('touchControls').style.display = 'none';
+      $('actionPad').style.display = 'none';
+      $('swipeDiveOverlay').style.display = 'block';
+      penState.wait = 1.75;
+      showToast('DEFEND THE GOAL!', 'Swipe toward where the ball is going!', 1.6);
+    }
+    renderPenDots();
+  }
+
+  function renderPenDots(){
+    if(!penState) return;
+    $('penScoreText').textContent = scoreA + ' — ' + scoreB;
+    [['penHomeDots', penState.homeHist], ['penAwayDots', penState.awayHist]].forEach(function(pair){
+      var box = $(pair[0]), hist = pair[1];
+      box.innerHTML = '';
+      for(var i=0;i<5;i++){
+        var d = document.createElement('span');
+        d.className = 'pdot' + (hist[i] === true ? ' goal' : hist[i] === false ? ' miss' : '');
+        box.appendChild(d);
+      }
+    });
+  }
+
+  /* Mode & Pause Triggers */
+  on('startGame', 'click', function(){ pendingMode = 'exhibition'; $('diffModalTitle').textContent = '⚽ Match Day Difficulty'; openStadiumPicker(true); });
+  on('openPenalties', 'click', function(){ pendingMode = 'penalties'; $('diffModalTitle').textContent = '🥅 Penalty Shootout Difficulty'; openStadiumPicker(true); });
+  on('closeDifficulty', 'click', function(){ hide('difficultyPanel'); });
+  document.querySelectorAll('.diff-card').forEach(function(c){
+    c.onclick = function(){ selectedDiff = c.dataset.diff; launchMode(pendingMode, null); };
+  });
+
+  on('toggleControlsBtn', 'click', function(){
+    controlsVisible = !controlsVisible;
+    $('touchControls').style.display = controlsVisible ? 'block' : 'none';
+  });
+  on('topLeftPause', 'click', function(){
+    userPaused = true;
+    $('pauseClockInfo').textContent = homeClub + ' ' + scoreA + ' - ' + scoreB + ' ' + awayClub;
+    $('pauseSubsBtn').style.display = gameMode === 'exhibition' ? 'block' : 'none';
+    $('pauseSubsBadge').textContent = '(' + subsRemaining + ' Left)';
+    show('pausePanel');
+  });
+  on('pauseResumeBtn', 'click', function(){ userPaused = false; hide('pausePanel'); lastTime = performance.now(); });
+  on('pauseSettingsBtn', 'click', function(){ hide('pausePanel'); show('settingsPanel'); });
+  on('pauseForfeitBtn', 'click', function(){
+    userPaused = false; matchRunning = false;
+    hide('pausePanel'); $('match').style.display = 'none'; $('home').style.display = 'block';
+  });
+  on('openSettings', 'click', function(){ show('settingsPanel'); });
+  on('closeSettings', 'click', function(){
+    hide('settingsPanel');
+    if(matchRunning && userPaused) show('pausePanel');
+  });
+  on('resHome', 'click', function(){ hide('resultPanel'); $('match').style.display = 'none'; $('home').style.display = 'block'; });
+  on('resRetry', 'click', function(){ hide('resultPanel'); launchMode(gameMode, activeChallenge); });
+
+  /* 10. UNIVERSAL TOUCH JOYSTICK & BUTTONS */
+  var touch = { x:0, z:0, sprint:false };
+  var joyZone = $('joyZone'), joyKnob = $('joyKnob'), activePid = null;
+
+  function moveJoy(cx, cy){
+    var r = joyZone.getBoundingClientRect();
+    var maxR = r.width * 0.36;
+    var dx = cx - (r.left + r.width/2);
+    var dy = cy - (r.top + r.height/2);
+    var dist = Math.hypot(dx, dy);
+    if(dist > maxR){ dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
+    joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    touch.x = dx / maxR;
+    touch.z = dy / maxR;
+  }
+  function endJoy(){
+    activePid = null;
+    joyKnob.style.transform = 'translate(0,0)';
+    touch.x = 0; touch.z = 0;
+  }
+
+  joyZone.addEventListener('pointerdown', function(e){ e.preventDefault(); initAudio(); activePid = e.pointerId; moveJoy(e.clientX, e.clientY); });
+  window.addEventListener('pointermove', function(e){ if(e.pointerId === activePid){ moveJoy(e.clientX, e.clientY); } });
+  window.addEventListener('pointerup', function(e){ if(e.pointerId === activePid) endJoy(); });
+  window.addEventListener('pointercancel', function(e){ if(e.pointerId === activePid) endJoy(); });
+
+  function startShot(){
+    if(!matchRunning || matchPausedGoal || userPaused || shootCooldown > 0) return;
+    initAudio();
+    isChargingShot = true;
+    shootCharge = 0.25;
+  }
+  function releaseShot(){
+    if(!isChargingShot) return;
+    isChargingShot = false;
+    var pwr = Math.min(1, Math.max(0.25, shootCharge));
+    shootCharge = 0;
+    $('shootPowerFill').style.height = '0%';
+    if(!matchRunning || matchPausedGoal || userPaused) return;
+
+    if(gameMode === 'penalties' && penState && penState.phase === 'user_aim'){
+      var spd = 23 + pwr * 8;
+      var dx = 47.8 - ball.position.x, dy = penState.aimY - ball.position.y, dz = penState.aimZ - ball.position.z;
+      var len = Math.hypot(dx, dy, dz) || 1;
+      ballOwner = null; lastTouchTeam = 0;
+      ball.userData.v.x = (dx/len)*spd; ball.userData.v.y = (dy/len)*spd + 1.2; ball.userData.v.z = (dz/len)*spd;
+      if(penaltyAimMesh) penaltyAimMesh.visible = false;
+      penState.phase = 'flight'; penState.resTimer = 1.65;
+      playKick();
+      var diff = AI_DIFF[selectedDiff];
+      teamAway[0].userData.diveTimer = 0.85;
+      teamAway[0].userData.diveDir = Math.random() < diff.penRead ? (penState.aimZ < -0.5 ? -1 : penState.aimZ > 0.5 ? 1 : 0) : (Math.random() < 0.5 ? -1 : 1);
+      return;
+    }
+
+    if(!userPlayer) return;
+    var dBall = Math.hypot(ball.position.x - userPlayer.position.x, ball.position.z - userPlayer.position.z);
+    if(ballOwner === userPlayer || dBall < 2.3){
+      var fx = Math.sin(userPlayer.userData.facing), fz = Math.cos(userPlayer.userData.facing);
+      if(userPlayer.position.x > 6){
+        var gx = 47.5 - userPlayer.position.x, gz = -userPlayer.position.z * 0.35;
+        var gl = Math.hypot(gx, gz) || 1;
+        fx = fx * 0.45 + (gx/gl) * 0.55;
+        fz = fz * 0.45 + (gz/gl) * 0.55;
+        var fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+      }
+      ballOwner = null; lastTouchTeam = 0;
+      var injFactor = userPlayer.userData.injured ? 0.72 : 1.0;
+      var speed = (18 + pwr * 12) * injFactor;
+      ball.position.x = userPlayer.position.x + fx * 1.05;
+      ball.position.y = 0.48;
+      ball.position.z = userPlayer.position.z + fz * 1.05;
+      ball.userData.v.x = fx * speed;
+      ball.userData.v.y = 1.6 + pwr * 3.8;
+      ball.userData.v.z = fz * speed;
+      shootCooldown = 0.4;
+      playKick();
+    }
+  }
+
+  function doPass(isLob){
+    if(!matchRunning || matchPausedGoal || userPaused || passCooldown > 0 || !userPlayer || gameMode === 'penalties') return;
+    initAudio();
+    var dBall = Math.hypot(ball.position.x - userPlayer.position.x, ball.position.z - userPlayer.position.z);
+    if(ballOwner !== userPlayer && dBall >= 2.3){ switchPlayer(); return; }
+
+    var fx = Math.sin(userPlayer.userData.facing), fz = Math.cos(userPlayer.userData.facing);
+    var best = null, bestScore = -999;
+    teamHome.forEach(function(m){
+      if(m === userPlayer || m.userData.role === 'gk') return;
+      var dx = m.position.x - userPlayer.position.x, dz = m.position.z - userPlayer.position.z;
+      var d = Math.hypot(dx, dz);
+      if(d > 2.5 && d < 38){
+        var align = (dx/d)*fx + (dz/d)*fz;
+        if(align > 0.12 && align*25 - d*0.3 > bestScore){ bestScore = align*25 - d*0.3; best = m; }
+      }
+    });
+    var px = fx, pz = fz, pSpd = isLob ? 18 : 16.5;
+    if(best){
+      var dx = best.position.x - ball.position.x, dz = best.position.z - ball.position.z;
+      var dl = Math.hypot(dx, dz) || 1;
+      px = dx / dl; pz = dz / dl;
+      pSpd = Math.min(24, Math.max(13, dl * 1.1 + 6));
+    }
+    ballOwner = null; lastTouchTeam = 0;
+    ball.position.x = userPlayer.position.x + px * 1.0;
+    ball.position.y = 0.44;
+    ball.position.z = userPlayer.position.z + pz * 1.0;
+    ball.userData.v.x = px * pSpd;
+    ball.userData.v.y = isLob ? 5.2 : 0.4;
+    ball.userData.v.z = pz * pSpd;
+    passCooldown = 0.32;
+    playKick();
+    if(best && gameMode === 'exhibition') setActivePlayer(best);
+  }
+
+  function switchPlayer(){
+    if(!teamHome.length || gameMode === 'penalties') return;
+    var best = null, bestD = 9999;
+    teamHome.forEach(function(p){
+      if(p.userData.role === 'gk' || p === userPlayer) return;
+      var d = Math.hypot(p.position.x - ball.position.x, p.position.z - ball.position.z);
+      if(d < bestD){ bestD = d; best = p; }
+    });
+    if(best) setActivePlayer(best);
+  }
+
+  on('btnShoot', 'pointerdown', function(e){ e.preventDefault(); startShot(); });
+  on('btnShoot', 'pointerup', releaseShot);
+  on('btnShoot', 'pointercancel', releaseShot);
+  on('btnPass', 'pointerdown', function(e){ e.preventDefault(); doPass(false); });
+  on('btnThrough', 'pointerdown', function(e){ e.preventDefault(); doPass(true); });
+  on('btnSprint', 'pointerdown', function(e){ e.preventDefault(); touch.sprint = true; });
+  on('btnSprint', 'pointerup', function(){ touch.sprint = false; });
+  on('btnSprint', 'pointercancel', function(){ touch.sprint = false; });
+  on('btnSwitch', 'pointerdown', function(e){ e.preventDefault(); switchPlayer(); });
+  on('btnFoul', 'pointerdown', function(e){
+    e.preventDefault();
+    if(gameMode !== 'exhibition' || !userPlayer) return;
+    teamAway.forEach(function(opp){
+      if(opp.userData.role !== 'gk' && Math.hypot(opp.position.x - userPlayer.position.x, opp.position.z - userPlayer.position.z) < 3.6){
+        playWhistle();
+        userPlayer.userData.yellows = (userPlayer.userData.yellows || 0) + 1;
+        var cardMsg = userPlayer.userData.yellows >= 2 ? '🟥 RED CARD!' : '🟨 YELLOW CARD!';
+        showToast(cardMsg + ' FOUL!', 'Free kick to ' + awayClub, 1.8);
+        ballOwner = opp;
+        if(Math.random() < 0.45) injurePlayer(userPlayer, 'Hard Tackle');
+      }
+    });
+  });
+
+  /* Full-Screen Touch / Mouse Swipe-to-Dive Controls */
+  var swipeStart = null;
+  var swipeOverlay = $('swipeDiveOverlay');
+  function triggerGoalkeeperSwipeDive(dx, dy){
+    var canDive = (gameMode === 'penalties' && penState && (penState.phase === 'ai_wait' || (penState.phase === 'flight' && lastTouchTeam === 1))) ||
+                  (gameMode === 'career' && activeChallenge && activeChallenge.kind === 'gk_save');
+    if(!canDive || !teamHome[0]) return;
+    var dist = Math.hypot(dx, dy);
+    if(dist < 16) return;
+    var gk = teamHome[0];
+    var horizNorm = Math.max(-1, Math.min(1, -dx / 85));
+    var vertNorm = Math.max(0, Math.min(1, -dy / 100));
+    gk.userData.diveTimer = 0.95;
+    gk.userData.diveDir = horizNorm;
+    gk.userData.diveY = vertNorm * 1.4;
+    $('swipeHintText').textContent = (horizNorm > 0.2 ? '⬅ DIVING LEFT!' : horizNorm < -0.2 ? 'DIVING RIGHT! ➡' : '⬆ HIGH REACH!');
+    setTimeout(function(){
+      if($('swipeHintText')) $('swipeHintText').textContent = '🧤 SWIPE TOWARD THE BALL TO DIVE!';
+    }, 900);
+  }
+
+  swipeOverlay.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    initAudio();
+    swipeStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  swipeOverlay.addEventListener('pointermove', function(e){
+    if(swipeStart && e.pointerId === swipeStart.id){
+      var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+      if(Math.hypot(dx, dy) >= 20){
+        triggerGoalkeeperSwipeDive(dx, dy);
+        swipeStart = null;
+      }
+    }
+  });
+  swipeOverlay.addEventListener('pointerup', function(e){
+    if(swipeStart && e.pointerId === swipeStart.id){
+      triggerGoalkeeperSwipeDive(e.clientX - swipeStart.x, e.clientY - swipeStart.y);
+      swipeStart = null;
+    }
+  });
+  swipeOverlay.addEventListener('pointercancel', function(){ swipeStart = null; });
+
+  /* Keyboard Controls */
+  var keys = {};
+  window.addEventListener('keydown', function(e){
+    if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if(e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
+    if(e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
+    if(e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if(e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if(e.code === 'ShiftLeft') keys.sprint = true;
+    if(e.code === 'Space' && !e.repeat){ startShot(); e.preventDefault(); }
+    if(e.code === 'KeyX') doPass(false);
+    if(e.code === 'KeyC') doPass(true);
+    if(e.code === 'KeyQ') switchPlayer();
+  });
+  window.addEventListener('keyup', function(e){
+    if(e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+    if(e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+    if(e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if(e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if(e.code === 'ShiftLeft') keys.sprint = false;
+    if(e.code === 'Space') releaseShot();
+  });
+
+  /* 11. STEERING, AI, CAREER OBJECTIVES & PHYSICS LOOP */
+  function steer(fig, tx, tz, maxSpd, dt){
+    var dx = tx - fig.position.x, dz = tz - fig.position.z;
+    var dist = Math.hypot(dx, dz);
+    var dvx = dist > 0.25 ? (dx/dist)*maxSpd : 0;
+    var dvz = dist > 0.25 ? (dz/dist)*maxSpd : 0;
+    fig.userData.vx += (dvx - fig.userData.vx) * Math.min(1, 11 * dt);
+    fig.userData.vz += (dvz - fig.userData.vz) * Math.min(1, 11 * dt);
+    fig.position.x = Math.max(-46.8, Math.min(46.8, fig.position.x + fig.userData.vx * dt));
+    fig.position.z = Math.max(-28.6, Math.min(28.6, fig.position.z + fig.userData.vz * dt));
+    if(Math.hypot(fig.userData.vx, fig.userData.vz) > 0.35){
+      fig.userData.facing = Math.atan2(fig.userData.vx, fig.userData.vz);
+      fig.rotation.y = fig.userData.facing;
+    }
+  }
+
+  function completeCareerTrial(){
+    var elapsedRatio = activeChallenge ? (realElapsed / activeChallenge.timeLimit) : 0.5;
+    var earnedStars = elapsedRatio <= 0.55 ? 3 : (elapsedRatio <= 0.82 ? 2 : 1);
+    var prevStars = careerProgress[activeChallenge.id] || 0;
+    if(earnedStars > prevStars){
+      careerProgress[activeChallenge.id] = earnedStars;
+      safeSet(storageKeyFor('career_stars'), JSON.stringify(careerProgress));
+    }
+    updateCareerSummary();
+    var prize = earnedStars === 3 ? 6500000 : (earnedStars === 2 ? 4000000 : 2500000);
+    updateFunds(prize);
+    addXP(earnedStars * 40);
+    matchRunning = false;
+    $('resTitle').textContent = 'TRIAL CLEARED!';
+    $('resScore').textContent = activeChallenge.title + ' · ' + '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+    $('resDetails').textContent = activeChallenge.desc + ' | Prize: +' + formatMoney(prize) + ' (+' + (earnedStars * 40) + ' XP)';
+    show('resultPanel');
+  }
+
+  function onGoal(team){
+    if(matchPausedGoal) return;
+    playWhistle();
+    if(gameMode === 'penalties' && penState){
+      if(penState.scored) return;
+      var scorerTeam = lastTouchTeam;
+      if(scorerTeam === 0){ scoreA++; addXP(40); } else { scoreB++; }
+      penState.scored = true;
+      renderPenDots();
+      showToast(scorerTeam === 0 ? '⚽ GOAL!' : '❌ OPPONENT SCORED!', '', 1.2);
+      return;
+    }
+    if(team === 0){ scoreA++; addXP(40); } else { scoreB++; }
+    if(gameMode === 'career' && activeChallenge){
+      if(activeChallenge.kind === 'gk_save'){
+        showToast('CONCEDED!', 'Swipe toward the ball to dive!', 1.3);
+        ball.position.x = 36.8; ball.position.z = 0; ball.userData.v.x = 0; ball.userData.v.z = 0;
+        ballOwner = teamAway[0]; careerShotTimer = 1.4;
+        return;
+      }
+      if(activeChallenge.kind === 'slalom'){
+        var allPassed = careerGates.every(function(g){ return g.passed; });
+        if(!allPassed){
+          showToast('PASS ALL GATES FIRST!', 'Dribble through every yellow gate!', 1.5);
+          ball.position.x = -11; ball.position.z = 0; ball.userData.v.x = 0; ball.userData.v.z = 0;
+          ballOwner = userPlayer;
+          return;
+        }
+        completeCareerTrial();
+        return;
+      }
+      if(activeChallenge.kind === 'freekick' || activeChallenge.kind === 'boss_combo'){
+        careerProgressCount++;
+        if(careerProgressCount >= activeChallenge.targetCount){ completeCareerTrial(); return; }
+        showToast('GOAL!', careerProgressCount + '/' + activeChallenge.targetCount, 1.3);
+        ball.position.x = activeChallenge.kind === 'freekick' ? 23 : 16; ball.position.z = 0;
+        ball.userData.v.x = 0; ball.userData.v.z = 0; ballOwner = userPlayer;
+        return;
+      }
+      ball.position.x = 16; ball.position.z = 0; ball.userData.v.x = 0; ball.userData.v.z = 0;
+      ballOwner = userPlayer;
+      return;
+    }
+
+    matchPausedGoal = true;
+    showToast('GOOOAL!', team === 0 ? homeClub : awayClub, 2.0);
+    setTimeout(function(){
+      if(!matchRunning) return;
+      matchPausedGoal = false;
+      resetKickoff(team === 0 ? 1 : 0);
+    }, 2000);
+  }
+
+  var lastTime = 0;
+  function loop(ts){
+    if($('match').style.display === 'none') return;
+    if(loop._ts === ts) return; loop._ts = ts;
+    var dt = Math.min((ts - lastTime) / 1000, 0.045);
+    lastTime = ts;
+
+    if(matchRunning && !matchPausedGoal && !userPaused){
+      realElapsed += dt;
+      shootCooldown = Math.max(0, shootCooldown - dt);
+      passCooldown = Math.max(0, passCooldown - dt);
+      if(isChargingShot){
+        shootCharge = Math.min(1, shootCharge + dt * 1.4);
+        $('shootPowerFill').style.height = Math.round(shootCharge * 100) + '%';
+      }
+
+      var totalReal = matchMinutes * 60;
+      if(gameMode === 'exhibition'){
+        if(currentHalf === 1 && realElapsed >= totalReal * 0.5){
+          currentHalf = 2; playWhistle(); showToast('SECOND HALF', '45:00', 1.8); resetKickoff(1);
+        } else if(realElapsed >= totalReal){
+          matchRunning = false; playWhistle();
+          var diffGoals = scoreA - scoreB;
+          var moneyDelta = 0;
+          var verdict = '';
+          if(diffGoals > 0){
+            moneyDelta = 5000000 + (diffGoals - 1) * 1500000;
+            addXP(80 + diffGoals * 15);
+            verdict = 'Victory! Earned +' + formatMoney(moneyDelta) + ' (' + diffGoals + ' goal margin)';
+          } else if(diffGoals === 0){
+            moneyDelta = 1500000;
+            addXP(40);
+            verdict = 'Draw! Earned +' + formatMoney(moneyDelta);
+          } else {
+            moneyDelta = -2500000 - (Math.abs(diffGoals) - 1) * 1000000;
+            addXP(20);
+            verdict = 'Defeat! Lost ' + formatMoney(Math.abs(moneyDelta));
+          }
+          updateFunds(moneyDelta);
+          $('resTitle').textContent = 'FULL TIME (90:00)';
+          $('resScore').textContent = homeClub + ' ' + scoreA + ' — ' + scoreB + ' ' + awayClub;
+          $('resDetails').textContent = verdict;
+          show('resultPanel');
+        }
+      } else if(gameMode === 'career' && activeChallenge && realElapsed >= activeChallenge.timeLimit){
+        matchRunning = false;
+        updateFunds(-1500000);
+        $('resTitle').textContent = 'TIME UP';
+        $('resScore').textContent = 'Progress: ' + careerProgressCount + '/' + activeChallenge.targetCount;
+        $('resDetails').textContent = 'Trial failed (-£1,500,000). Tap Play Again to retry.';
+        show('resultPanel');
+      }
+
+      /* User Movement & Per-Player Stamina / Injury Speed Penalty */
+      if(userPlayer && gameMode !== 'penalties'){
+        var ix = touch.x || ((keys.right?1:0) - (keys.left?1:0));
+        var iz = touch.z || ((keys.down?1:0) - (keys.up?1:0));
+        var mag = Math.hypot(ix, iz);
+        if(mag > 1){ ix /= mag; iz /= mag; }
+        var ud = userPlayer.userData;
+        var spr = (touch.sprint || keys.sprint) && mag > 0.1 && ud.stamina > 2 && !ud.injured;
+        ud.stamina = spr ? Math.max(0, ud.stamina - 16*dt) : Math.min(100, ud.stamina + 9*dt);
+
+        if(gameMode === 'exhibition' && spr && ud.stamina < 6 && Math.random() < dt * 0.35){
+          injurePlayer(userPlayer, 'Hamstring Strain');
+        }
+
+        $('staminaFill').style.width = Math.round(ud.stamina) + '%';
+        $('staminaFill').style.background = ud.injured ? '#ef4444' : 'linear-gradient(90deg,#f59e0b,#4ade80)';
+        $('activePlayerTag').textContent = '#' + ud.number + ' ' + ud.name + (ud.injured ? ' · 🩹 HURT' : ' · ' + Math.round(ud.stamina) + '%');
+
+        var moveSpd = ud.injured ? 3.9 : (spr ? 9.4 : 6.8);
+        steer(userPlayer, userPlayer.position.x + ix*6, userPlayer.position.z + iz*6, moveSpd, dt);
+      }
+
+      /* AI & Career Trial Logic */
+      var diff = AI_DIFF[selectedDiff];
+      if(gameMode === 'exhibition'){
+        teamHome.forEach(function(p){
+          if(p === userPlayer) return;
+          if(p.userData.role === 'gk'){ steer(p, -45.6, Math.max(-3.4, Math.min(3.4, ball.position.z*0.7)), diff.gkSpeed, dt); return; }
+          var spd = p.userData.injured ? 3.5 : 5.6;
+          steer(p, p.userData.homeX + ball.position.x*0.4, p.userData.homeZ + ball.position.z*0.35, spd, dt);
+        });
+        teamAway.forEach(function(p){
+          if(p.userData.role === 'gk'){ steer(p, 45.6, Math.max(-3.4, Math.min(3.4, ball.position.z*0.7)), diff.gkSpeed, dt); return; }
+          if(ballOwner === p){
+            steer(p, -43, p.position.z*0.6, diff.aiSpeed, dt);
+            if(Math.hypot(-47 - p.position.x, -p.position.z) < 22 && Math.random() < 0.03){
+              var dirX = -47.5 - p.position.x, dirZ = (Math.random()-0.5)*6 - p.position.z;
+              var dl = Math.hypot(dirX, dirZ) || 1;
+              ballOwner = null; lastTouchTeam = 1;
+              ball.userData.v.x = (dirX/dl)*diff.aiShot; ball.userData.v.y = 2.4; ball.userData.v.z = (dirZ/dl)*diff.aiShot;
+              playKick();
+            }
+          } else {
+            steer(p, ball.position.x, ball.position.z, diff.aiSpeed * 0.9, dt);
+          }
+        });
+      } else if(gameMode === 'career' && activeChallenge){
+        if(activeChallenge.kind === 'gk_save'){
+          var hGK = teamHome[0], aST = teamAway[0];
+          if(hGK.userData.diveTimer > 0){
+            hGK.userData.diveTimer -= dt;
+            hGK.position.z = Math.max(-3.7, Math.min(3.7, hGK.position.z + hGK.userData.diveDir * 7.2 * dt));
+            hGK.position.y = Math.min(1.4, hGK.userData.diveY || 0);
+            hGK.rotation.z = hGK.userData.diveDir * 1.1;
+          } else {
+            hGK.rotation.z = 0;
+            hGK.position.y = 0;
+          }
+
+          if(ballOwner === aST){
+            careerShotTimer -= dt;
+            if(careerShotTimer <= 0){
+              var sz = (Math.random() - 0.5) * 6.8;
+              var dx = 47.6 - ball.position.x, dz = sz - ball.position.z;
+              var dl = Math.hypot(dx, dz) || 1;
+              ballOwner = null; lastTouchTeam = 1;
+              ball.userData.v.x = (dx/dl) * diff.aiShot;
+              ball.userData.v.y = 1.4 + Math.random() * 1.5;
+              ball.userData.v.z = (dz/dl) * diff.aiShot;
+              playKick();
+            }
+          }
+        } else {
+          teamAway.forEach(function(p){
+            if(p.userData.role === 'gk') steer(p, 45.6, Math.max(-3.4, Math.min(3.4, ball.position.z*0.7)), diff.gkSpeed, dt);
+            else if(p.userData.role !== 'wall') steer(p, ball.position.x, ball.position.z, 4.4, dt);
+          });
+
+          if(activeChallenge.kind === 'slalom'){
+            careerGates.forEach(function(g){
+              if(!g.passed && Math.abs(ball.position.x - g.x) < 1.3 && Math.abs(ball.position.z - g.z) < 2.2){
+                g.passed = true; careerProgressCount++;
+                if(g.mesh) g.mesh.visible = false;
+                playKick();
+                showToast('GATE CLEARED!', careerProgressCount + '/' + activeChallenge.targetCount + ' — Now Score!', 1.2);
+              }
+            });
+          }
+
+          if(activeChallenge.kind === 'target_ring'){
+            careerTargets.forEach(function(t){
+              if(!t.hit && Math.abs(ball.position.x - t.x) < 1.3 && Math.hypot(ball.position.y - t.y, ball.position.z - t.z) < 1.15){
+                t.hit = true; careerProgressCount++;
+                if(t.mesh) t.mesh.visible = false;
+                playWhistle();
+                if(careerProgressCount >= activeChallenge.targetCount){ completeCareerTrial(); return; }
+                showToast('TARGET HIT!', careerProgressCount + '/' + activeChallenge.targetCount, 1.3);
+                ball.position.x = 16; ball.position.z = 0; ball.userData.v.x = 0; ball.userData.v.z = 0;
+                ballOwner = userPlayer;
+              }
+            });
+          }
+
+          if(activeChallenge.kind === 'pass_assist'){
+            careerPassZones.forEach(function(z){
+              if(!z.done && Math.hypot(ball.position.x - z.x, ball.position.z - z.z) < 2.3){
+                z.done = true; careerProgressCount++;
+                if(z.mesh) z.mesh.visible = false;
+                playWhistle();
+                if(careerProgressCount >= activeChallenge.targetCount){ completeCareerTrial(); return; }
+                showToast('GREAT PASS!', careerProgressCount + '/' + activeChallenge.targetCount, 1.3);
+                ball.position.x = -6; ball.position.z = 0; ball.userData.v.x = 0; ball.userData.v.z = 0;
+                ballOwner = userPlayer;
+              }
+            });
+          }
+        }
+      } else if(gameMode === 'penalties' && penState){
+        if(penState.phase === 'user_aim'){
+          var jx = touch.x || ((keys.right?1:0)-(keys.left?1:0));
+          var jz = touch.z || ((keys.down?1:0)-(keys.up?1:0));
+          penState.aimZ = Math.max(-3.5, Math.min(3.5, penState.aimZ + jx*4.4*dt));
+          penState.aimY = Math.max(0.45, Math.min(2.6, penState.aimY - jz*3.0*dt));
+          if(penaltyAimMesh) penaltyAimMesh.position.set(47.6, penState.aimY, penState.aimZ);
+        } else if(penState.phase === 'ai_wait'){
+          penState.wait -= dt;
+          if(penState.wait <= 0){
+            var az = (Math.random()-0.5)*7.2, ay = 0.7 + Math.random()*1.7;
+            var dx = 47.8 - ball.position.x, dy = ay - ball.position.y, dz = az - ball.position.z;
+            var dl = Math.hypot(dx, dy, dz) || 1;
+            ballOwner = null; lastTouchTeam = 1;
+            ball.userData.v.x = (dx/dl)*diff.aiShot; ball.userData.v.y = (dy/dl)*diff.aiShot; ball.userData.v.z = (dz/dl)*diff.aiShot;
+            penState.phase = 'flight'; penState.resTimer = 1.65;
+            playKick();
+          }
+        } else if(penState.phase === 'flight'){
+          penState.resTimer -= dt;
+          if(penState.resTimer <= 0){
+            if(lastTouchTeam === 0){ penState.homeHist.push(penState.scored); prepPenaltyTurn('ai_wait'); }
+            else {
+              penState.awayHist.push(penState.scored); penState.round++; renderPenDots();
+              if(penState.round >= 5 && scoreA !== scoreB){
+                matchRunning = false;
+                var penDiff = scoreA - scoreB;
+                var penMoney = penDiff > 0 ? (5000000 + (penDiff - 1) * 1000000) : (-2500000 - (Math.abs(penDiff) - 1) * 750000);
+                updateFunds(penMoney);
+                if(penDiff > 0) addXP(70);
+                $('resTitle').textContent = penDiff > 0 ? 'SHOOTOUT VICTORY!' : 'DEFEAT ON PENALTIES';
+                $('resScore').textContent = homeClub + ' ' + scoreA + ' — ' + scoreB + ' ' + awayClub;
+                $('resDetails').textContent = penDiff > 0
+                  ? ('Shootout Won! +' + formatMoney(penMoney) + ' added to treasury')
+                  : ('Shootout Lost! ' + formatMoney(Math.abs(penMoney)) + ' deducted from treasury');
+                show('resultPanel');
+              } else { prepPenaltyTurn('user_aim'); }
+            }
+          }
+        }
+        [teamHome[0], teamAway[0]].forEach(function(gk){
+          if(gk.visible && gk.userData.diveTimer > 0){
+            gk.userData.diveTimer -= dt;
+            gk.position.z = Math.max(-3.7, Math.min(3.7, gk.position.z + gk.userData.diveDir * 7.2 * dt));
+            gk.position.y = Math.min(1.4, gk.userData.diveY || 0);
+            gk.rotation.z = gk.userData.diveDir * 1.1;
+          } else if(gk.visible){
+            gk.rotation.z = 0;
+            gk.position.y = 0;
+          }
+        });
+      }
+
+      /* Ball Physics & Spinning Ball Rotation */
+      var bv = ball.userData.v;
+      if(ballOwner){
+        var fx = Math.sin(ballOwner.userData.facing), fz = Math.cos(ballOwner.userData.facing);
+        ball.position.x = ballOwner.position.x + fx * 0.9;
+        ball.position.y = 0.42;
+        ball.position.z = ballOwner.position.z + fz * 0.9;
+        bv.x = 0; bv.y = 0; bv.z = 0;
+        if(!useFallback2D && ball.rotation){
+          ball.rotation.z -= ballOwner.userData.vx * dt * 2.2;
+          ball.rotation.x += ballOwner.userData.vz * dt * 2.2;
+        }
+        if(gameMode === 'exhibition'){
+          var opps = ballOwner.userData.team === 0 ? teamAway : teamHome;
+          for(var i=0;i<opps.length;i++){
+            var o = opps[i];
+            if(o.userData.role !== 'gk' && Math.hypot(o.position.x - ballOwner.position.x, o.position.z - ballOwner.position.z) < 1.1 && Math.random() < dt * 3.0){
+              var victim = ballOwner;
+              ballOwner = o; lastTouchTeam = o.userData.team;
+              if(o.userData.team === 0) setActivePlayer(o);
+              if(victim.userData.team === 0 && Math.random() < 0.22) injurePlayer(victim, 'Heavy Collision');
+              break;
+            }
+          }
+        }
+      } else {
+        ball.position.x += bv.x * dt;
+        ball.position.y += bv.y * dt;
+        ball.position.z += bv.z * dt;
+        if(!useFallback2D && ball.rotation){
+          ball.rotation.z -= bv.x * dt * 2.2;
+          ball.rotation.x += bv.z * dt * 2.2;
+        }
+        var friction = weatherMode === 'night_rain' ? 0.982 : 0.97;
+        if(ball.position.y > 0.42){ bv.y -= 14.5 * dt; }
+        else {
+          ball.position.y = 0.42;
+          bv.y = bv.y < -1.2 ? -bv.y * 0.45 : 0;
+          bv.x *= Math.pow(friction, dt * 60);
+          bv.z *= Math.pow(friction, dt * 60);
+        }
+        if(Math.abs(ball.position.z) < 3.95 && ball.position.y < 2.75){
+          if(ball.position.x > 47.0){
+            if(gameMode === 'penalties' && lastTouchTeam === 1) onGoal(1);
+            else onGoal(0);
+          } else if(ball.position.x < -47.0 && gameMode === 'exhibition'){
+            onGoal(1);
+          }
+        }
+        if(Math.abs(ball.position.z) > 28.8){ ball.position.z = Math.sign(ball.position.z)*28.8; bv.z *= -0.6; }
+        if(Math.abs(ball.position.x) > 47.0){ ball.position.x = Math.sign(ball.position.x)*46.9; bv.x *= -0.5; }
+
+        var spd = Math.hypot(bv.x, bv.y, bv.z);
+        for(var j=0;j<allFigures.length;j++){
+          var p = allFigures[j];
+          if(p.userData.role === 'referee' || p.userData.role === 'coach' || p.visible === false) continue;
+          var reach = p.userData.role === 'gk' ? 1.85 : 1.05;
+          var gkHeightReach = p.userData.role === 'gk' ? (2.55 + (p.position.y || 0)) : 2.4;
+          if(Math.hypot(ball.position.x - p.position.x, ball.position.z - p.position.z) < reach && ball.position.y < gkHeightReach){
+            if(p.userData.role === 'gk' && spd > 4.2){
+              bv.x *= -0.45; bv.y = 2.0; playKick();
+              if(gameMode === 'career' && activeChallenge && activeChallenge.kind === 'gk_save'){
+                careerProgressCount++;
+                if(careerProgressCount >= activeChallenge.targetCount){ completeCareerTrial(); return; }
+                showToast('🧤 GREAT SAVE!', careerProgressCount + '/' + activeChallenge.targetCount, 1.3);
+                ball.position.x = 36.8; ball.position.z = 0; bv.x = 0; bv.z = 0;
+                ballOwner = teamAway[0]; careerShotTimer = 1.4;
+              } else if(gameMode === 'penalties'){
+                showToast('🧤 GREAT SAVE!', '', 1.2);
+              }
+            } else if(p.userData.role === 'wall'){
+              bv.x *= -0.5; bv.y = 1.5; playKick();
+            } else if(spd < 14.5){
+              ballOwner = p; lastTouchTeam = p.userData.team;
+              if(p.userData.team === 0 && gameMode === 'exhibition') setActivePlayer(p);
+            }
+            break;
+          }
+        }
+      }
+
+      /* Articulated Running Leg & Arm Swing Animation */
+      if(!useFallback2D){
+        allFigures.forEach(function(fig){
+          if(!fig.ll) return;
+          var spd = Math.hypot(fig.userData.vx || 0, fig.userData.vz || 0);
+          fig.userData.stridePhase = (fig.userData.stridePhase || 0) + spd * dt * 1.9;
+          var swing = Math.sin(fig.userData.stridePhase) * Math.min(1, spd / 6) * 0.9;
+          fig.ll.rotation.x = swing;
+          fig.lr.rotation.x = -swing;
+          fig.al.rotation.x = -swing * 0.8;
+          fig.ar.rotation.x = swing * 0.8;
+        });
+      }
+
+      if(activeRingMesh && userPlayer){
+        activeRingMesh.position.x = userPlayer.position.x;
+        activeRingMesh.position.z = userPlayer.position.z;
+      }
+
+      /* HUD Clock & Score */
+      var kits = resolveMatchKits();
+      $('bugDiff').textContent = AI_DIFF[selectedDiff].badge;
+      $('bugHomeName').textContent = kits.home.code;
+      $('bugAwayName').textContent = kits.away.code;
+      $('bugScore').textContent = scoreA + ' - ' + scoreB;
+      if(gameMode === 'exhibition'){
+        var ratio = Math.min(1, realElapsed / (matchMinutes * 60));
+        var mSec = Math.floor(ratio * 5400);
+        $('bugClock').textContent = String(Math.floor(mSec/60)).padStart(2,'0') + ':' + String(mSec%60).padStart(2,'0');
+        $('bugHalf').textContent = currentHalf === 1 ? '1ST' : '2ND';
+      } else if(gameMode === 'career'){
+        $('bugClock').textContent = Math.max(0, activeChallenge.timeLimit - realElapsed).toFixed(1) + 's';
+        $('bugHalf').textContent = careerProgressCount + '/' + activeChallenge.targetCount;
+      } else {
+        $('bugClock').textContent = 'PENS';
+        $('bugHalf').textContent = 'RND ' + (penState ? penState.round + 1 : 1);
+      }
+    }
+
+    if(weatherPoints && weatherPoints.visible){
+      var arr = weatherPoints.geometry.attributes.position.array;
+      for(var k=1;k<arr.length;k+=3){
+        arr[k] -= (weatherMode === 'night_rain' ? 18 : 5) * dt;
+        if(arr[k] < 0) arr[k] = 28;
+      }
+      weatherPoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    if(useFallback2D){
+      drawFallback2DStadium();
+    } else if(renderer && scene && camera){
+      var isUserDefendingPenalty = (gameMode === 'penalties' && penState && (penState.phase === 'ai_wait' || (penState.phase === 'flight' && lastTouchTeam === 1))) ||
+                                   (gameMode === 'career' && activeChallenge && activeChallenge.kind === 'gk_save');
+      if(isUserDefendingPenalty){
+        camera.position.set(45.6, 1.65, 0);
+        camera.lookAt(33.0, 1.1, 0);
+      } else if(gameMode === 'penalties'){
+        camera.position.set(25, 5.2, 0);
+        camera.lookAt(46.5, 1.4, 0);
+      } else {
+        var cm = $('camMode').value;
+        var aspect = (innerWidth || 1) / (innerHeight || 1);
+        var portraitZoom = aspect < 1 ? (1 / aspect) * 18 : 0;
+        var tx = cm === 'top' ? ball.position.x * 0.35 : ball.position.x * 0.5;
+        var ty = (cm === 'top' ? 52 : 28) + portraitZoom;
+        var tz = (cm === 'top' ? 16 : 42) + portraitZoom * 0.8 + ball.position.z * 0.25;
+        camera.position.x += (tx - camera.position.x) * 0.12;
+        camera.position.y += (ty - camera.position.y) * 0.12;
+        camera.position.z += (tz - camera.position.z) * 0.12;
+        camera.lookAt(ball.position.x * 0.55, 0.8, ball.position.z * 0.35);
+      }
+      renderer.render(scene, camera);
+    }
+
+    drawRadar();
+    requestAnimationFrame(loop);
+  }
+
+  function drawFallback2DStadium(){
+    var cvs = $('scene');
+    var ctx = cvs.getContext('2d');
+    var w = cvs.width, h = cvs.height;
+    ctx.fillStyle = '#145c32';
+    ctx.fillRect(0, 0, w, h);
+    for(var i=0;i<14;i++){
+      ctx.fillStyle = i%2===0 ? '#1b7540' : '#156134';
+      ctx.fillRect(i*(w/14), 0, w/14+1, h);
+    }
+    var padX = w * 0.06, padY = h * 0.08, pw = w - padX*2, ph = h - padY*2;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.strokeRect(padX, padY, pw, ph);
+    ctx.beginPath(); ctx.moveTo(w/2, padY); ctx.lineTo(w/2, padY+ph); ctx.stroke();
+
+    function px(x){ return padX + ((x + 48) / 96) * pw; }
+    function py(z){ return padY + ((z + 30) / 60) * ph; }
+
+    careerGates.forEach(function(g){
+      if(g.passed) return;
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px(g.x), py(g.z - 2.2)); ctx.lineTo(px(g.x), py(g.z + 2.2)); ctx.stroke();
+    });
+    careerPassZones.forEach(function(z){
+      if(z.done) return;
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px(z.x), py(z.z), 16, 0, Math.PI*2); ctx.stroke();
+    });
+
+    teamHome.forEach(function(p){
+      if(!p.visible) return;
+      ctx.fillStyle = p.userData.injured ? '#ef4444' : (p === userPlayer ? '#fde047' : '#2589ed');
+      ctx.beginPath(); ctx.arc(px(p.position.x), py(p.position.z), 7, 0, Math.PI*2); ctx.fill();
+    });
+    teamAway.forEach(function(p){
+      if(!p.visible) return;
+      ctx.fillStyle = '#e54b4b';
+      ctx.beginPath(); ctx.arc(px(p.position.x), py(p.position.z), 7, 0, Math.PI*2); ctx.fill();
+    });
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(px(ball.position.x), py(ball.position.z), 5, 0, Math.PI*2); ctx.fill();
+  }
+
+  function drawRadar(){
+    var cvs = $('radar');
+    if(!cvs || gameMode !== 'exhibition') return;
+    var ctx = cvs.getContext('2d');
+    var w = cvs.width, h = cvs.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.strokeRect(2, 2, w-4, h-4);
+    teamHome.forEach(function(p){
+      ctx.fillStyle = p.userData.injured ? '#ef4444' : (p === userPlayer ? '#fde047' : '#38bdf8');
+      ctx.beginPath(); ctx.arc(((p.position.x+48)/96)*w, ((p.position.z+30)/60)*h, 2.2, 0, Math.PI*2); ctx.fill();
+    });
+    teamAway.forEach(function(p){
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath(); ctx.arc(((p.position.x+48)/96)*w, ((p.position.z+30)/60)*h, 2.2, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  function resize(){
+    var cvs = $('scene');
+    if(!cvs) return;
+    var w = window.innerWidth || 800, h = window.innerHeight || 450;
+    if(useFallback2D){
+      cvs.width = w; cvs.height = h;
+    } else if(renderer && camera){
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function(){ setTimeout(resize, 250); });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && matchRunning && !userPaused && $('match').style.display !== 'none') $('topLeftPause').click(); });
+})();
+</script>
+</body>
+</html>
